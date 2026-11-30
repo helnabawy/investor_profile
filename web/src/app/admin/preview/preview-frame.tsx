@@ -1,10 +1,12 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { ArrowLeft, Monitor, Smartphone } from "lucide-react";
 import { discardDraft, publishDraft } from "../actions";
 import { SubmitButton } from "@/components/admin/ui";
 import { useAdminT } from "@/components/admin/i18n";
+import { platformArabicFont, platformFont } from "@/lib/fonts";
 
 type Change = { label: string; detail: string; href: string };
 
@@ -16,9 +18,14 @@ export function PreviewFrame({ siteName, origin, token, pages, changes }: {
   const [path, setPath] = useState("/");
   const count = changes.length;
   const tp = useAdminT().t.preview;
+  // The admin template wraps every page in an animated (transformed) box, which would trap a
+  // position:fixed overlay inside the main column. Render on <body> so it covers the whole screen.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  if (!mounted) return null;
 
-  return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-slate-200">
+  return createPortal(
+    <div className={`admin ${platformFont.variable} ${platformArabicFont.variable} fixed inset-0 z-50 flex flex-col bg-slate-200`}>
       <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 bg-slate-900 px-4 py-2.5 text-white">
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
           <Link href="/admin/theme" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold hover:text-slate-200">
@@ -91,5 +98,5 @@ export function PreviewFrame({ siteName, origin, token, pages, changes }: {
         </section>
       </div>
     </div>
-  );
+  , document.body);
 }
