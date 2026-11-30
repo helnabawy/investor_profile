@@ -1,4 +1,4 @@
-# Deploying EstateInvestor (Vercel + Supabase)
+# Deploying OnRoad (Vercel + Supabase)
 
 This guide takes the SaaS setup (`DEPLOY_MODE=multi`) from nothing to a live site, with two environments:
 

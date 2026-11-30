@@ -27,7 +27,7 @@ export async function SiteFooter({ name, tagline, contact, nav, poweredBy }: { n
       </div>
       <div className="border-t px-5 py-5 text-center text-sm text-muted-foreground">
         © {new Date().getFullYear()} {name}
-        {poweredBy && <> · {t.common.poweredBy} <a href={process.env.NEXT_PUBLIC_PLATFORM_URL ?? "#"} className="underline">EstateInvestor</a></>}
+        {poweredBy && <> · {t.common.poweredBy} <a href={process.env.NEXT_PUBLIC_PLATFORM_URL ?? "#"} className="underline">OnRoad</a></>}
       </div>
     </footer>
   );

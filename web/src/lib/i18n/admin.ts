@@ -233,7 +233,7 @@ const en = {
     addLink: "Add link",
     domains: "Domains",
     domainsHint: "Where buyers find your site.",
-    freeAddress: "Your free EstateInvestor address. Always works.",
+    freeAddress: "Your free OnRoad address. Always works.",
     customDomain: "Custom domain",
     domainUpgrade: (plan: string) => `You are on the ${plan} plan. Using your own domain is part of the Solo and Team plans.`,
     customDomains: "Custom domains",
@@ -335,7 +335,7 @@ const en = {
     fullPicture2: ".",
   },
   shell: {
-    metaTitle: "Dashboard · EstateInvestor",
+    metaTitle: "Dashboard · OnRoad",
     switchSite: "Switch site",
     switch: "Switch",
     viewSite: "View my site",
@@ -489,7 +489,7 @@ const en = {
     create: "Create page",
   },
   preview: {
-    metaTitle: "Preview · EstateInvestor",
+    metaTitle: "Preview · OnRoad",
     custom: "Custom",
     themeDetails: "Theme details",
     settingsEdited: (n: number) => `${n} ${n === 1 ? "setting" : "settings"} edited`,
@@ -816,7 +816,7 @@ const ar: AdminDict = {
     addLink: "إضافة رابط",
     domains: "النطاقات",
     domainsHint: "أين يجد المشترون موقعك.",
-    freeAddress: "عنوانك المجاني على EstateInvestor، يعمل دائماً.",
+    freeAddress: "عنوانك المجاني على OnRoad، يعمل دائماً.",
     customDomain: "نطاق خاص",
     domainUpgrade: (plan) => `أنت على باقة ${plan}. استخدام نطاقك الخاص متاح في باقتي Solo وTeam.`,
     customDomains: "النطاقات الخاصة",
@@ -918,7 +918,7 @@ const ar: AdminDict = {
     fullPicture2: ".",
   },
   shell: {
-    metaTitle: "لوحة التحكم · EstateInvestor",
+    metaTitle: "لوحة التحكم · OnRoad",
     switchSite: "تبديل الموقع",
     switch: "تبديل",
     viewSite: "عرض موقعي",
@@ -1072,7 +1072,7 @@ const ar: AdminDict = {
     create: "إنشاء الصفحة",
   },
   preview: {
-    metaTitle: "المعاينة · EstateInvestor",
+    metaTitle: "المعاينة · OnRoad",
     custom: "مخصّصة",
     themeDetails: "تفاصيل المظهر",
     settingsEdited: (n) => (n === 1 ? "تم تعديل إعداد واحد" : n === 2 ? "تم تعديل إعدادين" : `تم تعديل ${arCount(n, "إعداد", "إعدادان", "إعدادات", "إعداد")}`),

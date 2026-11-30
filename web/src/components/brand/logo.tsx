@@ -1,12 +1,12 @@
 import Link from "next/link";
 
-// EstateInvestor logo: a house with a rising arrow cut into it (property + growth).
+// OnRoad logo: a road running to the horizon inside a circle, which doubles as the "O" of OnRoad.
 // Platform surfaces only (landing, admin, auth). Tenant sites never use it as their own brand.
 
 // One path, real cut-outs (evenodd), so the mark sits on any background.
 export const LOGO_MARK_PATH =
-  "M34.574 6.939 L56.574 25.439 A4 4 0 0 1 58 28.5 V54 A4 4 0 0 1 54 58 H10 A4 4 0 0 1 6 54 V28.5 A4 4 0 0 1 7.426 25.439 L29.426 6.939 A4 4 0 0 1 34.574 6.939 Z " +
-  "M14 47.5 L25 36.5 L32 43.5 L42.6 32.9 L39.5 29.8 H50 V40.3 L46.9 37.2 L32 52.1 L25 45.1 L18.3 51.8 Z";
+  "M32 6 A26 26 0 1 1 32 58 A26 26 0 1 1 32 6 Z " +
+  "M30 16 H34 L44.57 54.76 A26 26 0 0 1 19.43 54.76 Z M30.6 44 H33.4 L34 53 H30 Z M31 32 H33 L33.3 39 H30.7 Z M31.4 22.5 H32.6 L32.8 27.5 H31.2 Z";
 
 export function LogoMark({ size = 36, className = "" }: { size?: number; className?: string }) {
   return (
@@ -18,9 +18,9 @@ export function LogoMark({ size = 36, className = "" }: { size?: number; classNa
 
 export function Logo({ href = "/" }: { href?: string }) {
   return (
-    <Link href={href} aria-label="EstateInvestor home" className="flex min-h-11 items-center gap-2 text-xl font-bold tracking-[-0.03em] text-ink">
+    <Link href={href} aria-label="OnRoad home" className="flex min-h-11 items-center gap-2 text-xl font-bold tracking-[-0.03em] text-ink">
       <LogoMark />
-      <span>Estate<span className="font-normal">Investor</span></span>
+      <span>On<span className="font-normal">Road</span></span>
     </Link>
   );
 }

@@ -1,5 +1,5 @@
 ---
-name: EstateInvestor tenant sites
+name: OnRoad tenant sites
 description: A private advisory lounge per agent, themed entirely by tenant tokens; the concierge is the front door.
 colors:
   background: "#0e0d0b"
@@ -213,7 +213,7 @@ components:
     padding: "24px"
 ---
 
-# Design System: EstateInvestor tenant sites
+# Design System: OnRoad tenant sites
 
 ## Overview
 

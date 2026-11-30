@@ -73,7 +73,7 @@ export function FoyerHome({ name, tagline, title, subtitle, image, projects, faq
 
         <p className="text-[0.85rem] text-muted-foreground">
           © {new Date().getFullYear()} {name}
-          {poweredBy && <> · {c.poweredBy} <a href={process.env.NEXT_PUBLIC_PLATFORM_URL ?? "#"} className="underline">EstateInvestor</a></>}
+          {poweredBy && <> · {c.poweredBy} <a href={process.env.NEXT_PUBLIC_PLATFORM_URL ?? "#"} className="underline">OnRoad</a></>}
         </p>
       </div>
 

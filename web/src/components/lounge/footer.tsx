@@ -7,7 +7,7 @@ export async function LoungeFooter({ tenant, poweredBy }: { tenant: Tenant; powe
   return (
     <footer className="font-ui mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 border-t px-5 py-8 text-[0.8rem] text-muted-foreground">
       <span>© {new Date().getFullYear()} {tenant.name}{tenant.contact?.address ? ` · ${tenant.contact.address}` : ""}</span>
-      {poweredBy && <span>{t.common.poweredBy} <a className="underline underline-offset-2" href={process.env.NEXT_PUBLIC_PLATFORM_URL ?? "#"}>EstateInvestor</a></span>}
+      {poweredBy && <span>{t.common.poweredBy} <a className="underline underline-offset-2" href={process.env.NEXT_PUBLIC_PLATFORM_URL ?? "#"}>OnRoad</a></span>}
     </footer>
   );
 }

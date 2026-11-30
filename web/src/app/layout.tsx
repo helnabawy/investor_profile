@@ -6,7 +6,7 @@ import { siteLocale } from "@/lib/tenant";
 import { dirOf, isLocale, type Locale } from "@/lib/i18n/locales";
 
 export const metadata: Metadata = {
-  title: "EstateInvestor — websites & AI concierge for real-estate agents",
+  title: "OnRoad — websites & AI concierge for real-estate agents",
   description: "Launch a beautiful property portfolio site with an AI concierge that captures leads 24/7.",
 };
 
