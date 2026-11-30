@@ -5,6 +5,10 @@
 // which the proxy maps to /api/… for that site.
 export function apiUrl(path: string) {
   if (typeof window === "undefined") return path;
-  const base = (window as { __ESTATEPROFILE_API__?: string }).__ESTATEPROFILE_API__ ?? window.location.pathname.match(/^\/s\/[a-z0-9-]+(?=\/|$)/)?.[0] ?? "";
+  const base =
+    (window as { __ESTATEPROFILE_API__?: string }).__ESTATEPROFILE_API__ ??
+    document.querySelector<HTMLMetaElement>('meta[name="site-root"]')?.content ?? // "/s/demo" or "/demo"
+    window.location.pathname.match(/^\/s\/[a-z0-9-]+(?=\/|$)/)?.[0] ??
+    "";
   return `${base.replace(/\/$/, "")}${path}`;
 }

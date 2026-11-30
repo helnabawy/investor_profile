@@ -61,6 +61,8 @@ export default async function TenantLayout(props: Props) {
   const base = root + (locale === defaultLocale ? "" : `/${locale}`);
   return (
     <SiteBaseProvider base={base} root={root} locale={locale} defaultLocale={defaultLocale} locales={locales}>
+      {/* read by apiUrl(): where this site's /api/… calls go when it is served under a path */}
+      {root ? <meta name="site-root" content={root} /> : null}
       <TenantShell {...props} />
     </SiteBaseProvider>
   );
