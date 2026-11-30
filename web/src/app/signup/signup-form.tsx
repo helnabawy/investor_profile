@@ -1,6 +1,7 @@
 "use client";
 import { useActionState, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { createSite } from "./actions";
 import { PRESETS } from "@/lib/theme";
@@ -25,6 +26,7 @@ export function SignupForm({ signedIn, rootDomain }: { signedIn: boolean; rootDo
   const [step, setStep] = useState<"account" | "site" | "verify">(signedIn ? "site" : "account");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [exists, setExists] = useState(false);
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
   const [slugTouched, setSlugTouched] = useState(false);
@@ -34,15 +36,30 @@ export function SignupForm({ signedIn, rootDomain }: { signedIn: boolean; rootDo
     e.preventDefault();
     setBusy(true);
     setError("");
+    setExists(false);
     const f = new FormData(e.currentTarget);
-    const { data, error } = await supabaseBrowser().auth.signUp({
-      email: String(f.get("email")),
-      password: String(f.get("password")),
+    const creds = { email: String(f.get("email")), password: String(f.get("password")) };
+    const auth = supabaseBrowser().auth;
+
+    // Already have an account with this email and password? Sign in and go to the dashboard
+    // (/admin sends people with no site yet back here to create one).
+    const signedIn = await auth.signInWithPassword(creds);
+    if (signedIn.data.session) {
+      router.push("/admin");
+      router.refresh();
+      return;
+    }
+
+    const { data, error } = await auth.signUp({
+      ...creds,
       // The confirmation link returns to this site's sign-in page, not the project's Site URL.
       // Supabase only honours it when the address is in Auth → URL Configuration → Redirect URLs.
       options: { emailRedirectTo: `${window.location.origin}/login` },
     });
     setBusy(false);
+    // The email is taken and the password was wrong. Supabase reports that as an error, or (with
+    // email confirmation on) as a user with no identities and no email sent.
+    if (error?.code === "user_already_exists" || (data.user && data.user.identities?.length === 0)) return setExists(true);
     if (error) return setError(error.message);
     if (!data.session) return setStep("verify"); // email confirmation enabled
     router.refresh();
@@ -57,6 +74,7 @@ export function SignupForm({ signedIn, rootDomain }: { signedIn: boolean; rootDo
         <label className="field"><span>{a.email}</span><input name="email" type="email" dir="ltr" required autoComplete="email" /></label>
         <label className="field"><span>{a.password}</span><input name="password" type="password" dir="ltr" required minLength={8} autoComplete="new-password" /></label>
         {error && <p role="alert" className="text-sm font-medium text-danger">{error}</p>}
+        {exists && <p role="alert" className="text-sm font-medium text-danger">{a.emailExists} <Link href="/login" className="a-link underline">{a.signInInstead}</Link>.</p>}
         <button className="a-btn a-btn-primary !min-h-[3.25rem] text-base" disabled={busy}>{busy ? a.creatingAccount : a.continue}</button>
       </form>
     );
