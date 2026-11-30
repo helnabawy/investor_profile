@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { LayoutGroup, MotionConfig, motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { ArrowUp, Loader2, RotateCcw } from "lucide-react";
-import { ChatError, MessageView, Status, useConciergeChat } from "@/components/site/chat";
+import { ChatError, MessageView, Typing, awaitingReply, useConciergeChat } from "@/components/site/chat";
 import { useSiteT } from "@/components/site/link";
 import { cn, initials as initialsOf } from "@/lib/format";
 import { Backdrop } from "./backdrop";
@@ -130,7 +130,7 @@ export function LoungeChatHome({ name, subtitle, portraitUrl, backdropUrl, stora
                   <MessageView m={m} />
                 </motion.div>
               ))}
-              {status === "submitted" && <div className="muted"><Status>{t.chat.thinking}</Status></div>}
+              {awaitingReply(status, messages) && <Typing label={t.chat.thinking} />}
               {error && <ChatError error={error} />}
             </div>
           </div>

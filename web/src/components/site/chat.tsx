@@ -181,7 +181,7 @@ export function ChatPanel({ assistantName, greeting, storageKey, suggestions, on
           </div>
         )}
         {messages.map((m) => <MessageView key={m.id} m={m} />)}
-        {status === "submitted" && <Status>{t.chat.thinking}</Status>}
+        {awaitingReply(status, messages) && <Typing label={t.chat.thinking} />}
         {error && <ChatError error={error} />}
         <div ref={endRef} />
       </div>
@@ -201,6 +201,29 @@ export function ChatPanel({ assistantName, greeting, storageKey, suggestions, on
           {busy ? <Loader2 className="animate-spin" size={18} /> : <Send size={18} className="rtl:-scale-x-100" />}
         </button>
       </form>
+    </div>
+  );
+}
+
+/**
+ * True from sending until the reply shows something: while the request is in flight, and while the
+ * stream has started but carried no words or tool step yet.
+ */
+export function awaitingReply(status: string, messages: UIMessage[]) {
+  if (status === "submitted") return true;
+  if (status !== "streaming") return false;
+  const last = messages[messages.length - 1];
+  if (!last || last.role !== "assistant") return true;
+  return !last.parts.some((p) => (p.type === "text" && p.text.trim()) || p.type.startsWith("tool-"));
+}
+
+/** The concierge's typing bubble: three pulsing dots where its reply will appear. */
+export function Typing({ label }: { label: string }) {
+  return (
+    <div role="status" aria-label={label}>
+      <Bubble role="assistant">
+        <span className="typing-dots" aria-hidden="true"><span /><span /><span /></span>
+      </Bubble>
     </div>
   );
 }
