@@ -9,6 +9,7 @@ import { RevealOnScroll } from "@/components/motion/reveal";
 import { Skyline } from "@/components/marketing/skyline";
 import { RoofEdge, TailEdge } from "@/components/marketing/roof-edge";
 import { LandingNav } from "@/components/marketing/landing-nav";
+import { supabaseServer } from "@/lib/supabase/server";
 
 export const metadata = { icons: { icon: "/logo-mark.svg" } };
 
@@ -63,12 +64,13 @@ function Typing({ d, until, className = "" }: { d: number; until: number; classN
   );
 }
 
-export default function Landing() {
+export default async function Landing() {
+  const signedIn = !!(await (await supabaseServer()).auth.getUser()).data.user;
   const demo = subdomainUrl("demo");
   return (
     <div className={`platform ${platformFont.variable} min-h-screen bg-canvas`}>
       <RevealOnScroll />
-      <LandingNav demoUrl={demo} />
+      <LandingNav demoUrl={demo} signedIn={signedIn} />
       {/* The app bar's bottom edge is the logo's roof, hanging into the hero and drawn in on load. */}
       <RoofEdge invert color="var(--c-surface)" ground="var(--c-sunken)" line="var(--c-line)" dots="var(--c-brand)" className="app-roof" />
 
@@ -237,7 +239,7 @@ export default function Landing() {
       <footer className="border-t border-line bg-surface">
         <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-6 py-4 text-[0.95rem] text-ink-3">
           <span>© {new Date().getFullYear()} OnRoad</span>
-          <Link href="/login" className="a-link inline-flex min-h-11 items-center">Sign in</Link>
+          <Link href={signedIn ? "/admin" : "/login"} className="a-link inline-flex min-h-11 items-center">{signedIn ? "Dashboard" : "Sign in"}</Link>
         </div>
       </footer>
     </div>

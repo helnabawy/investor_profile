@@ -4,14 +4,16 @@ import { useEffect, useId, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { signOutHome } from "@/app/auth-actions";
 
 const LINK = "text-[0.95rem] font-medium text-ink-2 hover:text-ink";
 
 /**
  * The landing page's app bar. From 1024px the links sit inline; below that they fold into a menu
  * button, and the links, Sign in and Create your site open in a panel under the bar.
+ * Signed-in visitors get Dashboard and Sign out in place of Sign in and Create your site.
  */
-export function LandingNav({ demoUrl }: { demoUrl: string }) {
+export function LandingNav({ demoUrl, signedIn = false }: { demoUrl: string; signedIn?: boolean }) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
   const links: [string, string][] = [["#features", "What you get"], ["#how", "How it works"], ["#templates", "Templates"], ["#pricing", "Pricing"], [demoUrl, "Live demo"]];
@@ -39,9 +41,15 @@ export function LandingNav({ demoUrl }: { demoUrl: string }) {
         </nav>
         <div className="flex items-center gap-x-2 sm:gap-x-4">
           <ThemeToggle />
-          <Link href="/login" className={`hidden py-3 lg:inline ${LINK}`}>Sign in</Link>
+          {signedIn
+            ? <form action={signOutHome} className="hidden lg:block"><button className={`cursor-pointer py-3 ${LINK}`}>Sign out</button></form>
+            : <Link href="/login" className={`hidden py-3 lg:inline ${LINK}`}>Sign in</Link>}
           {/* Wrapped: .a-btn sets its own display, which would override a hidden class on the link. */}
-          <span className="max-sm:hidden"><Link href="/signup" className="a-btn a-btn-primary">Create your site</Link></span>
+          <span className="max-sm:hidden">
+            {signedIn
+              ? <Link href="/admin" className="a-btn a-btn-primary">Dashboard</Link>
+              : <Link href="/signup" className="a-btn a-btn-primary">Create your site</Link>}
+          </span>
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
@@ -68,8 +76,17 @@ export function LandingNav({ demoUrl }: { demoUrl: string }) {
               ))}
             </ul>
             <div style={{ "--i": links.length } as React.CSSProperties} className="landing-menu-item mt-5 grid grid-cols-2 gap-3">
-              <Link href="/login" className="a-btn a-btn-ghost">Sign in</Link>
-              <Link href="/signup" className="a-btn a-btn-primary">Create your site</Link>
+              {signedIn ? (
+                <>
+                  <form action={signOutHome} className="grid"><button className="a-btn a-btn-ghost">Sign out</button></form>
+                  <Link href="/admin" className="a-btn a-btn-primary">Dashboard</Link>
+                </>
+              ) : (
+                <>
+                  <Link href="/login" className="a-btn a-btn-ghost">Sign in</Link>
+                  <Link href="/signup" className="a-btn a-btn-primary">Create your site</Link>
+                </>
+              )}
             </div>
           </nav>
         </div>
