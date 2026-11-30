@@ -38,9 +38,17 @@ export const rootProtocol = /^(localhost|[^/]*\.localhost)(:\d+)?$/.test(env.roo
  * *.vercel.app addresses cannot have subdomains of their own (no wildcard DNS or certificate), so with
  * one as the root domain each tenant is served under a path instead: https://x.vercel.app/s/demo.
  */
-export const pathRouting = env.rootDomain.endsWith(".vercel.app");
+export const pathRouting = env.rootDomain.endsWith(".vercel.app") || process.env.NEXT_PUBLIC_PATH_ROUTING === "1";
 
-/** Public URL of a tenant's platform address, e.g. https://demo.example.com (or …/s/demo, see above). */
+/**
+ * Path a tenant's pages start with under path routing: "/s/demo" on *.vercel.app (links shared before
+ * the move to a real domain keep working), "/demo" on a real root domain with NEXT_PUBLIC_PATH_ROUTING=1.
+ */
+export const sitePathPrefix = env.rootDomain.endsWith(".vercel.app") ? "/s" : "";
+
+/** Public URL of a tenant's platform address, e.g. https://demo.example.com (or …/demo, see above). */
 export function subdomainUrl(slug: string) {
-  return pathRouting ? `${rootProtocol}://${env.rootDomain}/s/${slug}` : `${rootProtocol}://${slug}.${env.rootDomain}`;
+  return pathRouting
+    ? `${rootProtocol}://${env.rootDomain}${sitePathPrefix}/${slug}`
+    : `${rootProtocol}://${slug}.${env.rootDomain}`;
 }

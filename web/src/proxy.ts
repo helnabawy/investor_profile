@@ -43,21 +43,26 @@ export async function proxy(req: NextRequest) {
   //   /s/<slug>/api/…  that tenant's chat, contact form and preview, handled as /api/… for the site
   // A *.vercel.app host keeps serving /s/<slug> after the platform moves to a real domain, so links
   // shared before the move still open.
+  //   /<slug>/…        the same, without the "/s", on a real root domain with NEXT_PUBLIC_PATH_ROUTING=1
   const onVercelHost = (req.headers.get("host") ?? "").toLowerCase().endsWith(".vercel.app");
-  const viaPath = (pathRouting || onVercelHost) && !hostSite ? pathname.match(/^\/s\/([a-z0-9-]+)(\/.*)?$/) : null;
-  if (viaPath) {
-    const [, slug, rest0 = ""] = viaPath;
+  const pathMode = (pathRouting || onVercelHost) && !hostSite;
+  const viaPath = pathMode ? pathname.match(/^\/s\/([a-z0-9-]+)(\/.*)?$/) : null;
+  const viaBare = pathMode && !viaPath && !isAppPath && !onVercelHost
+    ? pathname.match(/^\/([a-z0-9-]+)(\/.*)?$/)
+    : null;
+  const routed = viaPath ?? viaBare;
+  if (routed && routed[1] !== "s") {
+    const [, slug, rest0 = ""] = routed;
     const [locale, rest] = splitLocale(rest0 || "/");
-    const root = `/s/${slug}`;
+    const root = viaPath ? `/s/${slug}` : `/${slug}`; // the address the visitor used; links keep it
     const headers = withSite(req, slug, locale ? `${root}/${locale}` : root, root, locale, rest);
+    const url = req.nextUrl.clone();
     if (rest === "/api" || rest.startsWith("/api/")) {
-      const url = req.nextUrl.clone();
       url.pathname = rest;
       return NextResponse.rewrite(url, { request: { headers } });
     }
-    if (!locale) return NextResponse.next({ request: { headers } });
-    const url = req.nextUrl.clone();
-    url.pathname = rest === "/" ? root : root + rest;
+    if (viaPath && !locale) return NextResponse.next({ request: { headers } });
+    url.pathname = `/s/${slug}${rest === "/" ? "" : rest}`;
     return NextResponse.rewrite(url, { request: { headers } });
   }
 

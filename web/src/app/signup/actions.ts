@@ -7,7 +7,7 @@ import { PRESETS } from "@/lib/theme";
 import { TEMPLATES, templateFor } from "@/lib/templates";
 import { adminT } from "@/lib/i18n/admin-server";
 
-const RESERVED = new Set(["www", "app", "admin", "api", "mail", "help", "support", "blog", "docs", "status", "s"]);
+const RESERVED = new Set(["www", "app", "admin", "api", "mail", "help", "support", "blog", "docs", "status", "s", "login", "signup", "auth", "ar", "en"]);
 
 export async function createSite(_: { error?: string } | null, f: FormData): Promise<{ error?: string }> {
   const a = (await adminT()).t.auth;
