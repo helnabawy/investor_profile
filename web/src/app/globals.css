@@ -211,68 +211,55 @@ body:has(main [data-hero]) .site-header:not(.is-solid) {
 .c-badge { display: inline-flex; align-items: center; border-radius: 0.375rem; padding: 0.3rem 0.6rem; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
 .c-label { font-size: 0.78rem; color: var(--muted-foreground); }
 .c-figure { font-family: var(--font-heading); font-weight: 700; font-variant-numeric: lining-nums tabular-nums; }
-/* Price growth charts (project page). One hue, two steps: the launch value is a light step of
-   --primary, today's is --primary itself. Text stays in text colours; marks carry the hue. */
+/* Price growth charts (project page). One encoding for every chart: a bar per unit type, the
+   light part where the money started (a light step of --primary), the dark part what it gained. */
 .pg-before, .pg-paid { background: color-mix(in srgb, var(--primary) 32%, var(--card)); }
 .pg-now { background: var(--primary); }
 .pg-key { width: 0.75rem; height: 0.75rem; border-radius: 3px; }
-.pg-toggle { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--muted); }
-.pg-toggle button { min-height: 2.25rem; padding: 0 0.9rem; border-radius: 999px; font-size: 0.875rem; font-weight: 500; color: var(--muted-foreground); transition: background-color 0.2s, color 0.2s; }
-.pg-toggle button[aria-checked="true"] { background: var(--card); color: var(--foreground); box-shadow: 0 1px 3px rgb(0 0 0 / 0.12); }
-.pg-toggle button:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
 .pg-row {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "label value" "track track";
-  column-gap: 1rem; align-items: center; padding: 0.55rem 0.5rem; margin: 0 -0.5rem; border-radius: var(--radius); outline: none;
+  column-gap: 1rem; row-gap: 0.4rem; align-items: center; padding: 0.6rem 0.5rem; margin: 0 -0.5rem; border-radius: var(--radius);
+  outline: none; cursor: default; transition: background-color 0.15s;
 }
 @media (min-width: 640px) { .pg-row { grid-template-columns: 7.5rem minmax(0, 1fr) 6.5rem; grid-template-areas: "label track value"; } }
-.pg-row:not(.pg-axis):hover, .pg-row:focus-visible { background: color-mix(in srgb, var(--primary) 6%, transparent); }
+.pg-row:hover, .pg-row[data-active] { background: color-mix(in srgb, var(--primary) 7%, transparent); }
 .pg-row:focus-visible { box-shadow: inset 0 0 0 2px var(--primary); }
 .pg-label { grid-area: label; line-height: 1.25; }
 .pg-value { grid-area: value; display: flex; flex-direction: column; align-items: flex-end; line-height: 1.2; }
-.pg-track { grid-area: track; position: relative; height: 1.75rem; margin: 0 0.5rem; }
-.pg-grid { position: absolute; top: -0.55rem; bottom: -0.55rem; width: 1px; background: var(--border); }
-.pg-axis { padding-top: 0; }
-.pg-axis .pg-track { height: 1rem; }
-@media (max-width: 639.98px) { .pg-axis .pg-value { display: none; } }
-.pg-tick { position: absolute; transform: translateX(-50%); font-size: 0.75rem; color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.pg-link { position: absolute; top: 50%; height: 2px; margin-top: -1px; background: color-mix(in srgb, var(--primary) 55%, var(--card)); transform-origin: left; }
-.pg-dot { position: absolute; top: 50%; width: 0.875rem; height: 0.875rem; margin: -0.4375rem 0 0 -0.4375rem; border-radius: 999px; box-shadow: 0 0 0 2px var(--card); }
-.pg-stack { position: absolute; inset-inline-start: 0; top: 50%; height: 0.875rem; margin-top: -0.4375rem; display: flex; gap: 2px; transform-origin: left; }
-.pg-stack > span { min-width: 2px; }
-.pg-stack > span:first-child { border-start-start-radius: 2px; border-end-start-radius: 2px; }
-.pg-stack > span:last-child { border-start-end-radius: 4px; border-end-end-radius: 4px; }
-.pg-row { cursor: default; transition: background-color 0.15s; }
-.pg-row[data-active] { background: color-mix(in srgb, var(--primary) 7%, transparent); }
-/* Direct labels on the row that teaches the chart. */
-.pg-taught .pg-track { margin-top: 1.5rem; }
-.pg-ann { position: absolute; bottom: calc(50% + 0.75rem); font-size: 0.72rem; font-weight: 500; line-height: 1; color: var(--muted-foreground); white-space: nowrap; }
-.pg-ann-now { color: var(--primary); font-weight: 600; }
-.pg-ann[data-anchor="mid"] { transform: translateX(-50%); }
-.pg-ann[data-anchor="start"] { transform: translateX(-0.45rem); }
-.pg-ann[data-anchor="end"] { transform: translateX(calc(-100% + 0.45rem)); }
-/* Arrowhead on the connector, pointing at today's dot. */
-.pg-link::after { content: ""; position: absolute; top: 50%; right: 0.5rem; width: 0.45rem; height: 0.55rem; margin-top: -0.275rem; background: inherit; clip-path: polygon(0 0, 100% 50%, 0 100%); }
-.pg-link.pg-rev::after { right: auto; left: 0.5rem; clip-path: polygon(100% 0, 0 50%, 100% 100%); }
-.pg-link.pg-short::after { display: none; }
-/* The key, drawn with the chart's own marks. */
-.pg-readkey { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; padding: 0.7rem 0.9rem; border-radius: var(--radius); border: 1px dashed var(--border); }
-.pg-key-item { display: inline-flex; align-items: center; gap: 0.5rem; }
-.pg-key-dot { width: 0.75rem; height: 0.75rem; border-radius: 999px; }
-.pg-key-bar { width: 1.5rem; height: 0.6rem; border-radius: 2px; }
-.pg-key-arrow { position: relative; width: 1.75rem; height: 2px; background: color-mix(in srgb, var(--primary) 55%, var(--card)); }
-.pg-key-arrow::after { content: ""; position: absolute; right: -1px; top: 50%; width: 0.45rem; height: 0.55rem; margin-top: -0.275rem; background: inherit; clip-path: polygon(0 0, 100% 50%, 0 100%); }
-.pg-key-arrow:dir(rtl) { transform: scaleX(-1); }
-.pg-story { display: flex; flex-direction: column; gap: 0.3rem; padding: 0.85rem 1rem; border-radius: var(--radius); background: var(--muted); }
-/* Entrance: today's dot travels out from the launch dot and the bars grow from the baseline. */
-.pg-chart .pg-moving, .pg-chart .pg-link, .pg-chart .pg-stack { transition: left 0.5s cubic-bezier(.2,.7,.2,1), width 0.5s cubic-bezier(.2,.7,.2,1), transform 0.5s cubic-bezier(.2,.7,.2,1); }
-.pg-chart[data-phase="armed"] .pg-moving { left: var(--from) !important; }
-.pg-chart[data-phase="armed"] .pg-link, .pg-chart[data-phase="armed"] .pg-stack { transform: scaleX(0); }
-.pg-chart[data-phase="in"] :is(.pg-moving, .pg-link, .pg-stack) { transition-duration: 0.9s; transition-delay: calc(var(--i, 0) * 90ms + 150ms); }
+.pg-track { grid-area: track; position: relative; height: 1rem; }
+.pg-stack { position: absolute; inset-inline-start: 0; top: 0; bottom: 0; display: flex; gap: 2px; }
+.pg-stack > span { min-width: 3px; }
+.pg-stack > span:first-child { border-start-start-radius: 3px; border-end-start-radius: 3px; }
+.pg-stack > span:last-child { border-start-end-radius: 5px; border-end-end-radius: 5px; }
+/* Launch → today rows: name, the two prices in aligned columns, the change, then the bar. */
+.pg-cmp {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "label pct" "nums pct" "track track";
+  column-gap: 1rem; row-gap: 0.3rem; align-items: center; padding: 0.75rem 0; border-bottom: 1px solid var(--border);
+}
+.pg-chart .pg-cmp:last-child { border-bottom: 0; }
+@media (min-width: 640px) {
+  .pg-cmp { grid-template-columns: minmax(0, 1fr) auto 5rem; grid-template-areas: "label nums pct" "track track track"; row-gap: 0.55rem; }
+}
+.pg-cmp .pg-nums { grid-area: nums; display: grid; grid-template-columns: 5.5rem 1.5rem 5.5rem; align-items: baseline; font-variant-numeric: tabular-nums; }
+.pg-cmp .pg-nums > :first-child { text-align: end; }
+.pg-cmp .pg-arrow { justify-self: center; align-self: center; color: color-mix(in srgb, var(--primary) 60%, var(--card)); }
+.pg-cmp .pg-pct { grid-area: pct; display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15; }
+.pg-cmp .pg-track { height: 0.75rem; }
+.pg-was { font-size: 1rem; color: var(--muted-foreground); }
+.pg-is { font-size: 1.15rem; color: var(--foreground); }
+.pg-cmp-head { padding: 0 0 0.4rem; font-size: 0.75rem; font-weight: 600; color: var(--muted-foreground); text-transform: uppercase; letter-spacing: 0.04em; }
+.pg-cmp-head .pg-arrow { width: 1px; }
+@media (max-width: 639.98px) { .pg-cmp-head { grid-template-areas: "nums pct"; } .pg-cmp-head .pg-label { display: none; } .pg-cmp .pg-nums { justify-content: start; } .pg-cmp .pg-nums > :first-child { text-align: start; } }
+.pg-story { min-height: 3.2em; font-size: 0.95rem; line-height: 1.6; color: var(--muted-foreground); }
+/* Entrance: bars grow from the start edge once, when scrolled into view. */
+.pg-chart .pg-stack { transition: transform 0.5s cubic-bezier(.2,.7,.2,1); }
+.pg-chart[data-phase="armed"] .pg-stack { transform: scaleX(0); }
+.pg-chart[data-phase="in"] .pg-stack { transition-duration: 0.9s; transition-delay: calc(var(--i, 0) * 90ms + 150ms); }
 .pg-details summary { list-style: none; display: inline-flex; min-height: 2.75rem; align-items: center; }
 .pg-details summary::-webkit-details-marker { display: none; }
 .pg-details summary::after { content: "+"; margin-inline-start: 0.5rem; }
 .pg-details[open] summary::after { content: "−"; }
-@media (prefers-reduced-motion: reduce) { .pg-chart :is(.pg-moving, .pg-link, .pg-stack) { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .pg-chart .pg-stack { transition: none; } }
 
 /* Always a dark band with white text, whatever the preset (light or dark): built from a fixed
    near-black tinted by the brand colour, not from --foreground. */
