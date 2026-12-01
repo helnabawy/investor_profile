@@ -57,7 +57,15 @@ export function ChatWidget({ hideOnHome, ...props }: ChatProps & { hideOnHome?: 
     };
   }, [open]);
   // The lounge home page *is* the chat, so the floating launcher would duplicate it.
-  if (pathname?.endsWith("/concierge") || (hideOnHome && pathname === "/")) return null;
+  const hidden = Boolean(pathname?.endsWith("/concierge") || (hideOnHome && pathname === "/"));
+  // Tell the page whether the launcher is showing and the panel open (the WhatsApp button moves around them).
+  useEffect(() => {
+    const el = document.documentElement;
+    if (hidden) delete el.dataset.chatLauncher; else el.dataset.chatLauncher = "";
+    if (open && !hidden) el.dataset.chatOpen = ""; else delete el.dataset.chatOpen;
+    return () => { delete el.dataset.chatLauncher; delete el.dataset.chatOpen; };
+  }, [hidden, open]);
+  if (hidden) return null;
 
   return (
     <>

@@ -12,6 +12,9 @@ import { NotOnHome } from "@/components/lounge/not-on-home";
 import { SiteHeader } from "@/components/site/header";
 import { SiteFooter } from "@/components/site/footer";
 import { ChatWidget } from "@/components/site/chat";
+import { WhatsAppFab } from "@/components/site/whatsapp-fab";
+import { SiteAnalytics } from "@/components/site/analytics";
+import { whatsappLink } from "@/lib/format";
 import { SiteBaseProvider } from "@/components/site/link";
 import { TemplateHeader } from "@/components/templates/header";
 import { TemplateFooter } from "@/components/templates/footer";
@@ -91,6 +94,7 @@ export default async function TenantLayout(props: Props) {
       {/* read by apiUrl(): where this site's /api/… calls go when it is served under a path */}
       {root ? <meta name="site-root" content={root} /> : null}
       <TenantShell {...props} />
+      <SiteAnalytics />
     </SiteBaseProvider>
   );
 }
@@ -111,6 +115,13 @@ async function TenantShell({ children, params }: Props) {
       greeting={ai.greeting || t.common.greeting(tenant.name)}
       suggestions={ai.suggestions?.length ? ai.suggestions : t.chat.suggestions}
     />
+  );
+  const wa = tenant.contact?.whatsappButton !== false ? whatsappLink(tenant.contact?.whatsapp, t.common.waHello(tenant.name)) : null;
+  const floating = (
+    <>
+      {wa && <WhatsAppFab href={wa} label={t.common.chatOnWhatsApp} />}
+      {chat}
+    </>
   );
   const head = (
     <>
@@ -141,7 +152,7 @@ async function TenantShell({ children, params }: Props) {
           <main>{children}</main>
           <NotOnHome><LoungeFooter tenant={tenant} poweredBy={tenantPlan(tenant).badge} /></NotOnHome>
         </div>
-        {chat}
+        {floating}
       </div>
     );
   }
@@ -165,7 +176,7 @@ async function TenantShell({ children, params }: Props) {
         />
         <main>{children}</main>
         {layout === "foyer" ? <NotOnHome>{footer}</NotOnHome> : footer}
-        {chat}
+        {floating}
       </div>
     );
   }
@@ -182,7 +193,7 @@ async function TenantShell({ children, params }: Props) {
       />
       <main>{children}</main>
       <SiteFooter name={tenant.name} tagline={tenant.tagline} contact={tenant.contact ?? {}} nav={tenant.nav ?? []} poweredBy={tenantPlan(tenant).badge} />
-      {chat}
+      {floating}
     </>
   );
 }

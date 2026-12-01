@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ChevronDown, MessageCircle } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import type { Project } from "@/lib/types";
@@ -102,6 +102,31 @@ export function ProjectExplorer({ projects }: { projects: Project[] }) {
   const [type, setType] = useState("all");
   const [budget, setBudget] = useState("all");
   const [sort, setSort] = useState("featured");
+  // Filters live in the address (?area=…&budget=…), so an agent can send a buyer a ready-filtered
+  // link and the back button keeps the visitor's choices. Read once after mount (the server render
+  // has no query string), then mirror every change with replaceState (no history spam, no reload).
+  const [loaded, setLoaded] = useState(false);
+  useEffect(() => {
+    const u = new URLSearchParams(window.location.search);
+    /* eslint-disable react-hooks/set-state-in-effect -- syncing from an external store (the URL) */
+    if (u.get("q")) setQ(u.get("q")!);
+    if (u.get("status")) setStatus(u.get("status")!);
+    if (u.get("area")) setArea(u.get("area")!);
+    if (u.get("type")) setType(u.get("type")!);
+    if (u.get("budget")) setBudget(u.get("budget")!);
+    if (u.get("sort")) setSort(u.get("sort")!);
+    setLoaded(true);
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, []);
+  useEffect(() => {
+    if (!loaded) return;
+    const u = new URLSearchParams(window.location.search);
+    const set = (k: string, v: string, def: string) => (v && v !== def ? u.set(k, v) : u.delete(k));
+    set("q", q.trim(), ""); set("status", status, "all"); set("area", area, "all"); set("type", type, "all");
+    set("budget", budget, "all"); set("sort", sort, "featured");
+    const qs = u.toString();
+    window.history.replaceState(window.history.state, "", `${window.location.pathname}${qs ? `?${qs}` : ""}${window.location.hash}`);
+  }, [loaded, q, status, area, type, budget, sort]);
   const areas = useMemo(() => Array.from(new Set(projects.map((p) => p.area).filter(Boolean))) as string[], [projects]);
   const types = useMemo(() => Array.from(new Set(projects.map((p) => p.property_type).filter(Boolean))) as string[], [projects]);
   const [, , lo, hi] = BUDGETS.find((b) => b[0] === budget) ?? BUDGETS[0];

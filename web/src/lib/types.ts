@@ -15,6 +15,8 @@ export type Contact = {
   hours?: string;
   hours_ar?: string;
   socials?: Record<string, string>;
+  /** Floating WhatsApp button on every page (default on when a WhatsApp number is set). */
+  whatsappButton?: boolean;
 };
 
 export type NavItem = { label: string; label_ar?: string; href: string };
@@ -108,6 +110,10 @@ export type Lead = {
   status: "new" | "contacted" | "qualified" | "closed";
   session_id: string | null;
   locale: Locale | null;
+  /** The agent's private note. */
+  notes: string | null;
+  /** Day the agent plans to follow up (YYYY-MM-DD). */
+  follow_up_on: string | null;
   created_at: string;
 };
 

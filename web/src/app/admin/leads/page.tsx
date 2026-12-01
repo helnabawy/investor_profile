@@ -2,6 +2,8 @@ import Link from "next/link";
 import { getAdmin } from "@/lib/admin/context";
 import { PageTitle } from "@/components/admin/ui";
 import { StatusSelect } from "./status-select";
+import { NotesForm } from "./notes-form";
+import { Download, Search } from "lucide-react";
 import type { Lead } from "@/lib/types";
 import { whatsappLink } from "@/lib/format";
 import { timeAgo } from "@/lib/admin/time";
@@ -18,18 +20,33 @@ type Status = (typeof STATUSES)[number][0];
 const pill = (s: string) => STATUSES.find(([k]) => k === s) ?? STATUSES[0];
 const COLS = "grid-cols-[minmax(0,1.5fr)_minmax(0,1.6fr)_minmax(0,0.9fr)_96px_120px_104px]";
 
-export default async function LeadsPage({ searchParams }: { searchParams: Promise<{ status?: string; id?: string }> }) {
+export default async function LeadsPage({ searchParams }: { searchParams: Promise<{ status?: string; id?: string; q?: string }> }) {
   const { db, tenant } = await getAdmin();
   const { t, locale } = await adminT();
   const tl = t.leads;
   const statusLabel = (s: Status) => tl.statuses[s];
-  const { status, id } = await searchParams;
-  const all = ((await db.from("leads").select("*").eq("tenant_id", tenant.id).order("created_at", { ascending: false }).limit(200)).data ?? []) as Lead[];
+  const { status, id, q: rawQ } = await searchParams;
+  const q = rawQ?.trim().slice(0, 100) ?? "";
+  const fetched = ((await db.from("leads").select("*").eq("tenant_id", tenant.id).order("created_at", { ascending: false }).limit(500)).data ?? []) as Lead[];
+  // Search runs over every field the agent might remember (digits-only for phone numbers).
+  const needle = q.toLowerCase(), digits = q.replace(/\D/g, "");
+  const all = q
+    ? fetched.filter((l) => [l.name, l.email, l.interest, l.message, l.budget, l.notes].some((v) => v?.toLowerCase().includes(needle))
+        || (digits.length >= 3 && (l.phone ?? "").replace(/\D/g, "").includes(digits)))
+    : fetched;
   const leads = status ? all.filter((l) => l.status === status) : all;
   const cur = leads.find((l) => l.id === id) ?? leads[0];
-  const href = (q: { status?: string; id?: string }) => {
-    const p = new URLSearchParams(Object.entries(q).filter(([, v]) => v) as [string, string][]);
+  const href = (p0: { status?: string; id?: string }) => {
+    const p = new URLSearchParams(Object.entries({ q, ...p0 }).filter(([, v]) => v) as [string, string][]);
     return p.size ? `?${p}` : "?";
+  };
+  // The agent's calendar day (UAE), not the server's UTC one.
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dubai" }).format(new Date());
+  const followPill = (l: Lead) => {
+    if (!l.follow_up_on || l.status === "closed") return null;
+    const cls = l.follow_up_on < today ? "a-pill-amber" : l.follow_up_on === today ? "a-pill-blue" : "a-pill-grey";
+    const label = l.follow_up_on < today ? tl.overdue : l.follow_up_on === today ? tl.dueToday : tl.followUpOn(new Date(`${l.follow_up_on}T00:00:00`).toLocaleDateString(locale === "ar" ? "ar-AE" : "en-GB", { day: "numeric", month: "short" }));
+    return <span className={`a-pill ${cls}`}>{label}</span>;
   };
   // Greet the buyer in the language they wrote in.
   const wa = cur && whatsappLink(cur.phone ?? undefined, ADMIN[cur.locale ?? "en"].leads.waGreeting(cur.name ?? "", tenant.name));
@@ -37,9 +54,21 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
 
   return (
     <div>
-      <PageTitle title={tl.title} subtitle={tl.subtitle} />
+      <PageTitle title={tl.title} subtitle={tl.subtitle}>
+        {fetched.length > 0 && <a href="/admin/leads/export" className="a-btn a-btn-ghost" download><Download size={16} aria-hidden /> {tl.exportCsv}</a>}
+      </PageTitle>
       <div className="flex flex-wrap items-start gap-6">
         <section className="flex min-w-0 flex-[2_1_520px] flex-col gap-4">
+          <form role="search" className="flex flex-wrap gap-2">
+            {status && <input type="hidden" name="status" value={status} />}
+            <label className="relative min-w-0 flex-[1_1_16rem]">
+              <span className="sr-only">{tl.search}</span>
+              <Search size={16} aria-hidden className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-faint" />
+              <input name="q" type="search" defaultValue={q} placeholder={tl.searchPlaceholder} className="a-input !ps-9" />
+            </label>
+            <button className="a-btn a-btn-ghost">{tl.searchButton}</button>
+            {q && <Link href={status ? `?status=${status}` : "?"} className="a-btn a-btn-ghost">{tl.clearSearch}</Link>}
+          </form>
           <nav aria-label={tl.filterAria} className="flex flex-wrap gap-1.5">
             {[["", tl.all] as const, ...STATUSES.map(([k]) => [k, statusLabel(k)] as const)].map(([k, label]) => (
               <Link key={k} href={href({ status: k })} aria-current={(status ?? "") === k ? "page" : undefined} className="a-tab">
@@ -60,13 +89,13 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
                     <span className="flex w-full min-w-0 flex-col leading-snug md:w-auto"><span className="truncate font-semibold">{l.name ?? tl.anonymous}</span><span className="a-muted truncate text-[0.85rem]"><bdi dir="ltr">{l.email ?? l.phone ?? ""}</bdi></span></span>
                     <span className="w-full truncate text-[0.95rem] text-ink-2 md:w-auto">{l.interest ?? l.message ?? "—"}</span>
                     <span className="truncate text-[0.95rem] tabular-nums max-md:hidden">{l.budget ?? "—"}</span>
-                    <span className="flex flex-wrap items-center gap-1.5 text-[0.9rem] text-ink-2">{l.source === "chat" ? tl.concierge : tl.form}{arabicPill(l)}</span>
+                    <span className="flex flex-wrap items-center gap-1.5 text-[0.9rem] text-ink-2">{l.source === "chat" ? tl.concierge : tl.form}{arabicPill(l)}{followPill(l)}</span>
                     <span className="a-muted text-[0.9rem]">{timeAgo(l.created_at, locale)}</span>
                     <span><span className={`a-pill ${cls}`}>{statusLabel(key)}</span></span>
                   </Link>
                 );
               })}
-              {!leads.length && <p className="a-muted border-t px-5 py-9 text-center">{status ? tl.noneWithStatus : tl.none}</p>}
+              {!leads.length && <p className="a-muted border-t px-5 py-9 text-center">{q ? tl.noMatch(q) : status ? tl.noneWithStatus : tl.none}</p>}
             </div>
           </div>
         </section>
@@ -100,9 +129,12 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
                 {cur.session_id && <Link href={`/admin/chats/${cur.session_id}`} className="a-link inline-flex min-h-11 items-center self-start text-[0.95rem]">{tl.readTranscript}</Link>}
               </div>
             )}
-            <div className="flex flex-col gap-1.5 border-t px-5 pb-5 pt-4">
+            <div className="flex flex-col gap-1.5 border-t px-5 pb-4 pt-4">
               <span className="text-[0.95rem] font-semibold">{tl.moveTo}</span>
               <StatusSelect key={cur.id} id={cur.id} value={cur.status} />
+            </div>
+            <div className="border-t px-5 pb-3 pt-4">
+              <NotesForm key={cur.id} id={cur.id} notes={cur.notes} followUp={cur.follow_up_on} />
             </div>
           </aside>
         )}

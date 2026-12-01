@@ -13,6 +13,8 @@ import { cleanPriceGrowth } from "@/lib/price-growth";
 import { adminT } from "@/lib/i18n/admin-server";
 import { isLocale, type Locale } from "@/lib/i18n/locales";
 import { translateToArabic, TRANSLATE_LIMITS } from "@/lib/ai/translate";
+import { checkWebhookUrl, sendWebhook } from "@/lib/webhooks";
+import { checkRow, MAX_IMPORT_ROWS } from "@/lib/project-import";
 
 export type ActionResult = { ok: boolean; error?: string; id?: string };
 
@@ -108,6 +110,7 @@ export async function saveSite(_: ActionResult | null, f: FormData): Promise<Act
       ...tenant.contact, // keeps anything this form does not edit (socials)
       email: fd(f, "email"), phone: fd(f, "phone"), whatsapp: fd(f, "whatsapp").replace(/\D/g, ""),
       address: fd(f, "address"), address_ar: fd(f, "address_ar"), hours: fd(f, "hours"), hours_ar: fd(f, "hours_ar"),
+      whatsappButton: f.get("whatsapp_button") === "on",
     },
     nav: nav.data.map((n) => ({ label: n.label, ...(n.label_ar?.trim() ? { label_ar: n.label_ar.trim() } : {}), href: n.href })),
     domains,
@@ -332,4 +335,62 @@ export async function setLeadStatus(id: string, status: string) {
   if (!["new", "contacted", "qualified", "closed"].includes(status)) return;
   await db.from("leads").update({ status }).eq("id", id).eq("tenant_id", tenant.id);
   revalidatePath("/admin/leads");
+}
+
+/** The agent's private note and follow-up day on one lead. */
+export async function saveLeadNotes(_: ActionResult | null, f: FormData): Promise<ActionResult> {
+  const { db, tenant } = await getAdmin();
+  const id = String(f.get("id") ?? "");
+  const notes = String(f.get("notes") ?? "").trim().slice(0, 4000);
+  const day = String(f.get("follow_up_on") ?? "");
+  const { error } = await db.from("leads")
+    .update({ notes: notes || null, follow_up_on: /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : null })
+    .eq("id", id).eq("tenant_id", tenant.id);
+  if (error) return { ok: false, error: error.message };
+  revalidatePath("/admin/leads");
+  return { ok: true };
+}
+
+/** Sets or clears the site's lead webhook. The secret is created by the database on first save. */
+export async function saveWebhook(_: ActionResult | null, f: FormData): Promise<ActionResult> {
+  const { db, tenant } = await getAdmin();
+  const a = (await adminT()).t.auth;
+  const url = String(f.get("webhook_url") ?? "").trim();
+  if (url) {
+    const check = await checkWebhookUrl(url);
+    if (check !== "ok") return { ok: false, error: check === "private" ? a.webhookPrivate : a.webhookInvalid };
+  }
+  const { error } = await db.from("tenant_integrations").upsert({ tenant_id: tenant.id, webhook_url: url || null }, { onConflict: "tenant_id" });
+  if (error) return { ok: false, error: error.message };
+  revalidatePath("/admin/settings");
+  return { ok: true, id: url ? "saved" : "removed" };
+}
+
+/** Posts a sample lead to the saved webhook so the agent can map fields in their CRM. */
+export async function testWebhook(): Promise<ActionResult> {
+  const { tenant } = await getAdmin();
+  const a = (await adminT()).t.auth;
+  const status = await sendWebhook(tenant.id, "lead.test", {
+    site: { slug: tenant.slug, name: tenant.name },
+    lead: { id: "00000000-0000-0000-0000-000000000000", createdAt: new Date().toISOString(), name: "Test Buyer", email: "buyer@example.com", phone: "+971500000000", interest: "2-bedroom apartment", budget: "AED 1.5M", message: "This is a test lead from OnRoad.", source: "form", language: "en", dashboardUrl: null },
+  });
+  return status >= 200 && status < 300 ? { ok: true, error: a.webhookTestOk(status) } : { ok: false, error: a.webhookTestFail(status) };
+}
+
+/** Saves rows from a spreadsheet import. Every row is checked again here; the plan's project cap applies. */
+export async function importProjects(rows: Record<string, string>[], publish: boolean): Promise<ActionResult & { count?: number }> {
+  const { db, tenant } = await getAdmin();
+  const { t } = await adminT();
+  if (!Array.isArray(rows) || !rows.length || rows.length > MAX_IMPORT_ROWS) return { ok: false, error: t.importer.tooMany(MAX_IMPORT_ROWS) };
+  const checked = rows.map((r) => checkRow((k) => (typeof r?.[k] === "string" ? r[k] : undefined)));
+  if (checked.some((c) => !c.row)) return { ok: false, error: t.importer.fixRows };
+  const max = tenantPlan(tenant).maxProjects;
+  if (max !== null) {
+    const { count } = await db.from("projects").select("id", { count: "exact", head: true }).eq("tenant_id", tenant.id);
+    if ((count ?? 0) + rows.length > max) return { ok: false, error: t.importer.overPlan(max, Math.max(0, max - (count ?? 0))) };
+  }
+  const { error } = await db.from("projects").insert(checked.map((c, i) => ({ ...c.row!, tenant_id: tenant.id, published: publish, sort: i })));
+  if (error) return { ok: false, error: error.message };
+  revalidatePath("/admin", "layout");
+  return { ok: true, count: rows.length };
 }

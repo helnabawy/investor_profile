@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight, Plus } from "lucide-react";
+import { ChevronRight, Plus, Upload } from "lucide-react";
 import { getAdmin } from "@/lib/admin/context";
 import { PageTitle, UpgradeNote } from "@/components/admin/ui";
 import { tenantPlan } from "@/lib/tenant";
@@ -30,10 +30,11 @@ export default async function ProjectsAdmin({ searchParams }: { searchParams: Pr
       <PageTitle title={t.project.projects} subtitle={tp.subtitle}>
         <div className="flex flex-wrap items-center gap-3">
           {plan.maxProjects !== null && <p className="a-muted text-sm">{tp.used(all.length, plan.maxProjects)}</p>}
+          {!full && <Link href="/admin/projects/import" className="a-btn a-btn-ghost"><Upload size={16} aria-hidden /> {t.importer.link}</Link>}
           {!full && <Link href="/admin/projects/new" className="a-btn a-btn-primary"><Plus size={16} aria-hidden /> {t.overview.addProject}</Link>}
         </div>
       </PageTitle>
-      {full && <div className="mb-4"><UpgradeNote>{tp.planFull(plan.name, plan.maxProjects ?? 0)}</UpgradeNote></div>}
+      {full && <div className="mb-4"><UpgradeNote site={tenant.name}>{tp.planFull(plan.name, plan.maxProjects ?? 0)}</UpgradeNote></div>}
 
       <nav aria-label={t.leads.filterAria} className="mb-4 flex flex-wrap gap-1.5">
         {[["", t.leads.all] as const, ...(Object.keys(STATUS) as Project["status"][]).map((k) => [k, statusLabel(k)] as const)].map(([k, label]) => (

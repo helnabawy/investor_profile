@@ -66,6 +66,7 @@ export function SettingsForm({ tenant, multi, rootDomain, planName, customDomain
           <label className={F}><span>{st.phone}</span><input name="phone" type="tel" dir="ltr" defaultValue={c.phone} /></label>
           <label className={F}><span>{st.whatsapp}</span><input name="whatsapp" dir="ltr" inputMode="numeric" defaultValue={c.whatsapp} placeholder="9715xxxxxxxx" /><small>{st.whatsappHint}</small></label>
         </div>
+        <label className="flex cursor-pointer items-start gap-3"><input type="checkbox" name="whatsapp_button" defaultChecked={c.whatsappButton !== false} className="mt-0.5 h-5 w-5" /><span><span className="font-medium">{st.whatsappButton}</span><span className="a-muted block text-sm">{st.whatsappButtonHint}</span></span></label>
         <BiInput name="hours" label={st.hours} defaultValue={c.hours} defaultValueAr={c.hours_ar} />
         <BiInput name="address" label={st.address} defaultValue={c.address} defaultValueAr={c.address_ar} />
       </Group>
