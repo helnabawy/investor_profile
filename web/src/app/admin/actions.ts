@@ -190,7 +190,7 @@ export async function saveAi(_: ActionResult | null, f: FormData): Promise<Actio
 // ───────────── pages ─────────────
 const slugRe = /^[a-z0-9-]*$/;
 // "ar" and "en" are language prefixes (/ar/projects), so no page may take them.
-const RESERVED = ["projects", "concierge", "admin", "api", "login", "signup", "s", "ar", "en"];
+const RESERVED = ["projects", "concierge", "privacy", "admin", "api", "login", "signup", "s", "ar", "en"];
 
 export async function createPage(_: ActionResult | null, f: FormData): Promise<ActionResult> {
   const { db, tenant } = await getAdmin();

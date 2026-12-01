@@ -76,6 +76,7 @@ export function SignupForm({ signedIn, rootDomain }: { signedIn: boolean; rootDo
         {error && <p role="alert" className="text-sm font-medium text-danger">{error}</p>}
         {exists && <p role="alert" className="text-sm font-medium text-danger">{a.emailExists} <Link href="/login" className="a-link underline">{a.signInInstead}</Link>.</p>}
         <button className="a-btn a-btn-primary !min-h-[3.25rem] text-base" disabled={busy}>{busy ? a.creatingAccount : a.continue}</button>
+        <p className="text-sm text-ink-3">{a.agree[0]}<Link href="/terms" target="_blank" className="a-link underline">{a.agree[1]}</Link>{a.agree[2]}<Link href="/privacy" target="_blank" className="a-link underline">{a.agree[3]}</Link>{a.agree[4]}</p>
       </form>
     );
   }

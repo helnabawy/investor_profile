@@ -1,27 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { authCookieName, pathRouting, supabaseServerUrl } from "@/lib/env";
+import { ROOT, siteForHost } from "@/lib/host";
 
 // Paths that are never tenant pages (app-level routes).
-const APP_PATHS = ["/admin", "/api", "/login", "/signup", "/auth"];
-
-const MODE = process.env.DEPLOY_MODE === "single" ? "single" : "multi";
-const TENANT_SLUG = process.env.TENANT_SLUG ?? "demo";
-const ROOT = (process.env.NEXT_PUBLIC_ROOT_DOMAIN ?? "localhost:3000").toLowerCase();
-
-/** Returns the site key for a host: tenant slug, custom hostname, or null for the platform root. */
-function siteForHost(rawHost: string): string | null {
-  if (MODE === "single") return TENANT_SLUG;
-  const host = rawHost.toLowerCase();
-  if (host === ROOT || host === `www.${ROOT}`) return null;
-  // Vercel's own deployment URLs (production alias and per-branch previews) serve the platform root.
-  if (host.endsWith(".vercel.app")) return null;
-  if (host.endsWith(`.${ROOT}`)) {
-    const sub = host.slice(0, -(ROOT.length + 1));
-    return /^[a-z0-9-]+$/.test(sub) ? sub : null;
-  }
-  return host.split(":")[0]; // custom domain
-}
+const APP_PATHS = ["/admin", "/api", "/login", "/signup", "/auth", "/forgot-password", "/reset-password"];
+/** OnRoad's own pages on the platform domain; on an agent's host the same paths are that site's pages (e.g. its /privacy). */
+const PLATFORM_PAGES = ["/privacy", "/terms"];
 
 /** Cookie holding the admin's interface language ("en" | "ar"). */
 const UI_LANG_COOKIE = "ui_lang";
@@ -34,8 +19,8 @@ function splitLocale(path: string): [string | null, string] {
 
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
-  const isAppPath = APP_PATHS.some((p) => pathname === p || pathname.startsWith(p + "/"));
   const hostSite = siteForHost(req.headers.get("host") ?? ROOT);
+  const isAppPath = APP_PATHS.some((p) => pathname === p || pathname.startsWith(p + "/")) || (!hostSite && PLATFORM_PAGES.includes(pathname));
 
   // Path routing (root domain is a *.vercel.app address, which cannot have subdomains):
   //   /s/<slug>/…      a tenant's pages, served as they are, with links kept under /s/<slug>
@@ -72,7 +57,7 @@ export async function proxy(req: NextRequest) {
     const ui = req.cookies.get(UI_LANG_COOKIE)?.value;
     const headers = withSite(req, site, undefined, undefined, ui === "ar" ? "ar" : null);
     const res = NextResponse.next({ request: { headers } });
-    if (pathname.startsWith("/admin") || pathname.startsWith("/login") || pathname.startsWith("/auth")) {
+    if (["/admin", "/login", "/auth", "/reset-password"].some((p) => pathname.startsWith(p))) {
       await refreshSession(req, res);
     }
     return res;

@@ -257,6 +257,22 @@ const en = {
     storyPaid: (unit: string, paid: string, gain: string, per100: string, p: string) =>
       `An early **${unit}** buyer has paid **${paid}** so far. The unit has gained **${gain}** on top, so every **100** paid has earned about **${per100}**: **${p}** on the money paid.`,
   },
+  privacy: {
+    link: "Privacy",
+    title: "Privacy notice",
+    intro: (name: string) => `${name} runs this website. This notice explains what happens to the details you share here.`,
+    sections: (name: string, contact: string) => [
+      ["What is collected", `If you send an enquiry or ask the assistant to pass on your details, ${name} receives what you enter: usually your name, email or phone, and what you are looking for. If you chat with the assistant, your messages and its replies are saved so ${name} can follow up.`],
+      ["How it is used", `Only to answer your questions and contact you about property you asked about. Your details are not sold.`],
+      ["The assistant", `The assistant answers from ${name}'s own projects and notes. Your messages are sent to an AI service to write each reply. Replies are general information, not financial or legal advice.`],
+      ["Who stores it", `The site runs on OnRoad, which stores and processes this information for ${name} and for no other purpose.`],
+      ["Your browser", `Your conversation is also kept in your browser so it stays after a reload. Starting a new conversation clears it. This site sets no advertising or tracking cookies.`],
+      ["Your choices", `You can ask to see, correct or delete your details, or ask not to be contacted again: ${contact}.`],
+    ] as [string, string][],
+    contactVia: (ways: string) => `contact ${ways}`,
+    contactFallback: (name: string) => `reply to any message from ${name}`,
+    or: " or ",
+  },
   states: {
     notFoundTitle: "We can't find that page",
     notFoundBody: "It may have moved, or the link may be out of date.",
@@ -521,6 +537,22 @@ const ar: SiteDict = {
       `**${unit}**: كان سعرها **${a}** عند ${before}، وأصبح **${b}** ${now}، أي ${up ? "بزيادة" : "بانخفاض"} **${diff}** (**${p}**).`,
     storyPaid: (unit, paid, gain, per100, p) =>
       `مشتري **${unit}** المبكر دفع **${paid}** حتى الآن، وارتفعت قيمة الوحدة **${gain}** فوق ذلك. أي إن كل **100** مدفوعة كسبت نحو **${per100}**: **${p}** على المبلغ المدفوع.`,
+  },
+  privacy: {
+    link: "الخصوصية",
+    title: "إشعار الخصوصية",
+    intro: (name) => `يدير ${name} هذا الموقع. يوضح هذا الإشعار ما يحدث للبيانات التي تشاركها هنا.`,
+    sections: (name, contact) => [
+      ["ما الذي يُجمع", `إذا أرسلت استفساراً أو طلبت من المساعد إيصال بياناتك، يستلم ${name} ما تدخله: عادةً اسمك وبريدك الإلكتروني أو هاتفك وما تبحث عنه. وإذا تحدّثت مع المساعد، تُحفظ رسائلك وردوده ليتمكن ${name} من المتابعة.`],
+      ["كيف تُستخدم", `فقط للإجابة عن أسئلتك والتواصل معك بشأن العقارات التي سألت عنها. لا تُباع بياناتك.`],
+      ["المساعد", `يجيب المساعد من مشاريع ${name} وملاحظاته فقط. تُرسل رسائلك إلى خدمة ذكاء اصطناعي لصياغة كل رد. الردود معلومات عامة وليست نصيحة مالية أو قانونية.`],
+      ["من يحفظها", `يعمل الموقع على منصة OnRoad، التي تحفظ هذه المعلومات وتعالجها لصالح ${name} ولا لأي غرض آخر.`],
+      ["متصفحك", `تُحفظ محادثتك أيضاً في متصفحك لتبقى بعد إعادة تحميل الصفحة، وبدء محادثة جديدة يمسحها. لا يستخدم هذا الموقع ملفات تعريف ارتباط للإعلانات أو التتبّع.`],
+      ["خياراتك", `يمكنك طلب الاطلاع على بياناتك أو تصحيحها أو حذفها، أو طلب عدم التواصل معك مجدداً: ${contact}.`],
+    ],
+    contactVia: (ways) => `تواصل عبر ${ways}`,
+    contactFallback: (name) => `ردّ على أي رسالة من ${name}`,
+    or: " أو ",
   },
   states: {
     notFoundTitle: "لم نعثر على هذه الصفحة",

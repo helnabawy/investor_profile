@@ -8,6 +8,7 @@ import { ContactForm, OpenChatButton } from "@/components/sections/client";
 import { PriceGrowthSection } from "@/components/site/price-growth";
 import { ArrowLeft, Check, FileDown, MapPin } from "lucide-react";
 import { siteT } from "@/lib/i18n/server";
+import { jsonLd } from "@/lib/seo";
 
 type Props = { params: Promise<{ site: string; id: string }> };
 
@@ -15,7 +16,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { site, id } = await params;
   const tenant = await requireTenant(site);
   const p = await getProject(tenant.id, id);
-  return p ? { title: p.title, description: p.description?.slice(0, 160), openGraph: { images: p.images.slice(0, 1) } } : {};
+  if (!p) return {};
+  const description = p.description?.slice(0, 160) || [p.property_type, p.area, p.city].filter(Boolean).join(" · ") || undefined;
+  return {
+    title: p.title,
+    description,
+    openGraph: { type: "website", title: p.title, description, images: p.images.slice(0, 1) },
+    twitter: { card: p.images[0] ? "summary_large_image" : "summary", title: p.title, description, images: p.images.slice(0, 1) },
+  };
 }
 
 /** "60/40 — 60% during construction…" → [60, 40]. Only plans written as two parts that add up to 100. */
@@ -45,9 +53,20 @@ export default async function ProjectPage({ params }: Props) {
   const wa = whatsappLink(tenant.contact?.whatsapp, pj.waInterest(p.title));
   const tel = tenant.contact?.phone;
   const [cover, ...rest] = p.images;
+  // For search engines: what is on offer, where, from whom and from what price.
+  const listing = {
+    "@context": "https://schema.org",
+    "@type": "RealEstateListing",
+    name: p.title,
+    description: p.description || undefined,
+    image: p.images.length ? p.images : undefined,
+    contentLocation: p.area || p.city ? { "@type": "Place", name: [p.area, p.city].filter(Boolean).join(", ") } : undefined,
+    offers: p.price_from ? { "@type": "Offer", price: p.price_from, priceCurrency: p.currency || "AED", seller: { "@type": "RealEstateAgent", name: tenant.name } } : undefined,
+  };
 
   return (
     <div className="mx-auto flex max-w-7xl flex-col gap-7 px-5 pb-20 pt-24 lg:pt-28">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(listing) }} />
       <Link href="/projects" className="inline-flex min-h-11 items-center gap-2 self-start font-medium text-primary hover:underline"><ArrowLeft size={18} className="rtl:-scale-x-100" aria-hidden /> {pj.allProjects}</Link>
 
       <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">

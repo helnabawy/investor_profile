@@ -1,7 +1,9 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { getTenantBySite, requestedLocale, requireTenant, siteLocale, siteLocales, tenantPlan } from "@/lib/tenant";
+import { getProjects, getTenantBySite, requestedLocale, requireTenant, siteLocale, siteLocales, tenantPlan } from "@/lib/tenant";
+import { jsonLd } from "@/lib/seo";
+import { initials } from "@/lib/format";
 import { siteT } from "@/lib/i18n/server";
 import { arabicFont, googleFontsHref, resolveTheme, siteLayout, themeCss } from "@/lib/theme";
 import { LoungeSidebar } from "@/components/lounge/sidebar";
@@ -41,13 +43,38 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const h = await headers();
   const host = h.get("x-forwarded-host") ?? h.get("host");
   const proto = h.get("x-forwarded-proto") ?? (host?.includes("localhost") ? "http" : "https");
+  // Share preview: the site's own photography (backdrop, portrait, else its first featured project).
+  const photo = t.theme?.backdropUrl || t.theme?.portraitUrl || (await getProjects(t.id, true, 1))[0]?.images?.[0];
+  const locale = await siteLocale();
   return {
     metadataBase: host ? new URL(`${proto}://${host}`) : undefined,
     title: { default: t.name, template: `%s · ${t.name}` },
     description: t.tagline ?? undefined,
-    icons: t.theme?.faviconUrl ? [{ url: t.theme.faviconUrl }] : undefined,
+    // Without an uploaded favicon the tab shows the agent's initials in their colour, not OnRoad's mark.
+    icons: { icon: t.theme?.faviconUrl || letterIcon(initials(t.name), resolveTheme(t.theme).primary) },
     alternates: languages ? { languages } : undefined,
+    openGraph: {
+      type: "website",
+      siteName: t.name,
+      title: t.name,
+      description: t.tagline ?? undefined,
+      locale: locale === "ar" ? "ar_AE" : "en_AE",
+      images: photo ? [photo] : undefined,
+    },
+    twitter: { card: photo ? "summary_large_image" : "summary", title: t.name, description: t.tagline ?? undefined, images: photo ? [photo] : undefined },
   };
+}
+
+export async function generateViewport({ params }: Props): Promise<Viewport> {
+  const t = await getTenantBySite((await params).site);
+  return { themeColor: resolveTheme(t?.theme).background };
+}
+
+/** A square SVG favicon: the letters on the brand colour (system fonts render Arabic too). */
+function letterIcon(letters: string, color: string) {
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="${esc(color)}"/><text x="32" y="33" text-anchor="middle" dominant-baseline="central" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="${letters.length > 1 ? 28 : 36}" font-weight="700" fill="#fff">${esc(letters)}</text></svg>`;
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }
 
 export default async function TenantLayout(props: Props) {
@@ -95,6 +122,7 @@ async function TenantShell({ children, params }: Props) {
         </>
       )}
       <style dangerouslySetInnerHTML={{ __html: themeCss(theme, locale, arabicFont(tenant.theme)) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(agentLd(tenant)) }} />
     </>
   );
 
@@ -157,4 +185,23 @@ async function TenantShell({ children, params }: Props) {
       {chat}
     </>
   );
+}
+
+/** Who runs the site, for search engines (schema.org RealEstateAgent). */
+function agentLd(t: Awaited<ReturnType<typeof requireTenant>>) {
+  const c = t.contact ?? {};
+  const socials = Object.values(c.socials ?? {}).filter((u) => /^https?:\/\//.test(u));
+  return {
+    "@context": "https://schema.org",
+    "@type": "RealEstateAgent",
+    name: t.name,
+    description: t.tagline ?? undefined,
+    logo: t.theme?.logoUrl || undefined,
+    image: t.theme?.portraitUrl || t.theme?.backdropUrl || undefined,
+    telephone: c.phone || undefined,
+    email: c.email || undefined,
+    address: c.address ? { "@type": "PostalAddress", streetAddress: c.address } : undefined,
+    openingHours: c.hours || undefined,
+    sameAs: socials.length ? socials : undefined,
+  };
 }

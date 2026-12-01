@@ -2,15 +2,19 @@
 import { useFormStatus } from "react-dom";
 import type { ActionResult } from "@/app/admin/actions";
 import { upgradeUrl } from "@/lib/plans";
+import { contactSalesHref } from "@/lib/platform";
 import { useAdminT } from "./i18n";
 
 /** One line telling an agent that something needs a higher plan, with the way to get it. */
-export function UpgradeNote({ children }: { children: React.ReactNode }) {
+export function UpgradeNote({ children, site = "" }: { children: React.ReactNode; site?: string }) {
   const { t } = useAdminT();
+  // No self-serve billing yet: a prefilled WhatsApp (or email) to the OnRoad team, else the pricing page.
+  const ask = contactSalesHref(t.ui.upgradeMessage(site), "Upgrade");
   return (
     <p className="rounded-lg bg-warning-soft px-4 py-3 text-sm text-warning-strong">
       {children}{" "}
-      {upgradeUrl ? <a href={upgradeUrl} className="font-semibold underline">{t.ui.seePlans}</a> : t.ui.contactToUpgrade}
+      {ask ? <a href={ask} target="_blank" rel="noreferrer" className="font-semibold underline">{t.ui.upgrade}</a>
+        : upgradeUrl ? <a href={upgradeUrl} className="font-semibold underline">{t.ui.seePlans}</a> : t.ui.contactToUpgrade}
     </p>
   );
 }

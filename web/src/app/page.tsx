@@ -1,4 +1,7 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+import { jsonLd, requestOrigin } from "@/lib/seo";
+import { contactSalesHref } from "@/lib/platform";
 import { ArrowRight, Check } from "lucide-react";
 import { env, subdomainUrl } from "@/lib/env";
 import { TemplateCarousel } from "@/components/marketing/template-carousel";
@@ -11,7 +14,19 @@ import { RoofEdge, TailEdge } from "@/components/marketing/roof-edge";
 import { LandingNav } from "@/components/marketing/landing-nav";
 import { supabaseServer } from "@/lib/supabase/server";
 
-export const metadata = { icons: { icon: "/logo-mark.svg" } };
+const DESCRIPTION = "A professional property website with an AI concierge that answers buyers 24/7 in English and Arabic and turns every chat into a lead. Built for real-estate agents in the UAE.";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const origin = await requestOrigin();
+  return {
+    metadataBase: new URL(origin),
+    description: DESCRIPTION,
+    icons: { icon: "/logo-mark.svg", apple: "/og-icon.png" },
+    alternates: { canonical: "/" },
+    openGraph: { type: "website", siteName: "OnRoad", url: "/", title: "OnRoad — websites & AI concierge for real-estate agents", description: DESCRIPTION, images: [{ url: "/og.png", width: 1200, height: 630 }] },
+    twitter: { card: "summary_large_image", title: "OnRoad — websites & AI concierge for real-estate agents", description: DESCRIPTION, images: ["/og.png"] },
+  };
+}
 
 // Platform marketing page (root domain in multi-tenant mode). Tenant sites never reach this route.
 
@@ -23,13 +38,26 @@ const STEPS = [
 
 // Plan names and limits come from src/lib/plans.ts, so this page cannot promise what the app does
 // not enforce. The Solo price is a placeholder until it is decided (see PRODUCT.md, "Evidence on Hand").
+// The questions agents ask before they sign up. Also published as FAQPage data for search engines.
+const FAQ: [string, string][] = [
+  ["Do I need any technical skills?", "No. You fill in your business details, add projects with photos and prices, and the site builds itself from a template. Most agents are live the same day."],
+  ["Does the site work in Arabic?", "Yes. Every site can publish in English and Arabic with proper right-to-left layout, and the concierge answers buyers in the language they write in. The dashboard has an Arabic interface too."],
+  ["Can the AI concierge make things up?", "It is instructed never to invent projects, prices or availability, and to answer from your own projects, FAQ and notes. When it isn't sure, it tells the buyer to confirm with you. You can read every conversation in your dashboard."],
+  ["Who owns the leads?", "You do. Every enquiry and conversation lands in your leads inbox and by email, with a one-tap WhatsApp reply. Nothing is shared with other agents."],
+  ["Can I use my own domain?", "Yes, on the Solo and Team plans. Until then your site lives on our address, and links keep working when you switch."],
+  ["Can I show my RERA permit numbers?", "Yes. Add them to a project's details or description, so they appear on the page and the concierge can quote them."],
+  ["What happens if I stop paying?", "Your site moves to the Free plan limits. Your content and leads are kept, and nothing is deleted unless you ask us to."],
+];
+
+const TEAM_ASK = contactSalesHref("Hi OnRoad, I'd like to talk about the Team plan for my brokerage.", "Team plan");
 const perDay = (n: number) => `${n.toLocaleString("en")} concierge messages a day`;
 const PLANS = [
   { name: LIMITS.free.name, price: "Free", per: "", desc: "Try it with your listings", cta: "Start free", href: "/signup",
     items: ["Your site on our subdomain", `Up to ${LIMITS.free.maxProjects} projects`, perDay(LIMITS.free.dailyChat), "All templates", "OnRoad badge in the footer"] },
   { name: LIMITS.solo.name, price: "AED 199", per: " a month", desc: "For independent agents", cta: "Start free, upgrade later", href: "/signup", highlight: true,
     items: ["Your own domain", "Unlimited projects", perDay(LIMITS.solo.dailyChat), "All templates", "No badge"] },
-  { name: LIMITS.team.name, price: "Contact us", per: "", desc: "For brokerages", cta: "Start free, upgrade later", href: "/signup",
+  { name: LIMITS.team.name, price: "Contact us", per: "", desc: "For brokerages",
+    ...(TEAM_ASK ? { cta: "Talk to us", href: TEAM_ASK } : { cta: "Start free, upgrade later", href: "/signup" }),
     items: ["Everything in Solo", perDay(LIMITS.team.dailyChat), "Managed setup on your domain", "Accounts for several agents (coming soon)"] },
 ];
 
@@ -218,9 +246,31 @@ export default async function Landing() {
                 <ul className="flex flex-col gap-2.5">
                   {p.items.map((i) => <li key={i} className="flex items-start gap-2.5 text-[0.97rem]"><Check size={18} strokeWidth={2.2} className={`mt-0.5 shrink-0 ${p.highlight ? "text-[#a9b8e8]" : "text-brand-ink"}`} aria-hidden />{i}</li>)}
                 </ul>
-                <Link href={p.href} className={`a-btn mt-auto !min-h-[50px] !text-base ${p.highlight ? "bg-white text-[#0f1728] hover:bg-[#e6ecfb]" : "a-btn-ghost"}`}>{p.cta}</Link>
+                {p.href.startsWith("/")
+                  ? <Link href={p.href} className={`a-btn mt-auto !min-h-[50px] !text-base ${p.highlight ? "bg-white text-[#0f1728] hover:bg-[#e6ecfb]" : "a-btn-ghost"}`}>{p.cta}</Link>
+                  : <a href={p.href} target="_blank" rel="noreferrer" className="a-btn a-btn-ghost mt-auto !min-h-[50px] !text-base">{p.cta}</a>}
               </div>
             ))}
+          </div>
+
+          <div id="faq" className="flex scroll-mt-4 flex-col gap-6 pt-6">
+            <h2 data-reveal className="text-[clamp(1.6rem,2.6vw,2.1rem)] font-semibold tracking-[-0.02em]">Questions agents ask</h2>
+            <div data-reveal className="divide-y divide-line overflow-hidden rounded-[14px] border border-line bg-surface">
+              {FAQ.map(([q, a]) => (
+                <details key={q} className="faq-item group">
+                  <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-6 py-4 text-[1.05rem] font-medium [&::-webkit-details-marker]:hidden">
+                    {q}
+                    <span aria-hidden className="text-[1.4rem] leading-none text-ink-3 transition-transform group-open:rotate-45">+</span>
+                  </summary>
+                  <p className="max-w-[70ch] px-6 pb-5 text-[1rem] leading-relaxed text-ink-2">{a}</p>
+                </details>
+              ))}
+            </div>
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({
+              "@context": "https://schema.org",
+              "@type": "FAQPage",
+              mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+            }) }} />
           </div>
         </div>
       </section>
@@ -239,7 +289,11 @@ export default async function Landing() {
       <footer className="border-t border-line bg-surface">
         <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-6 py-4 text-[0.95rem] text-ink-3">
           <span>© {new Date().getFullYear()} OnRoad</span>
-          <Link href={signedIn ? "/admin" : "/login"} className="a-link inline-flex min-h-11 items-center">{signedIn ? "Dashboard" : "Sign in"}</Link>
+          <nav aria-label="Legal and account" className="flex flex-wrap items-center gap-x-5">
+            <Link href="/privacy" className="a-link inline-flex min-h-11 items-center">Privacy</Link>
+            <Link href="/terms" className="a-link inline-flex min-h-11 items-center">Terms</Link>
+            <Link href={signedIn ? "/admin" : "/login"} className="a-link inline-flex min-h-11 items-center">{signedIn ? "Dashboard" : "Sign in"}</Link>
+          </nav>
         </div>
       </footer>
     </div>

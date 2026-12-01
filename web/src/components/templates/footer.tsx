@@ -23,7 +23,7 @@ export async function TemplateFooter({ name, tagline, contact, nav, poweredBy }:
         </div>
       </div>
       <div className="border-t px-5 py-5 text-center text-sm text-muted-foreground">
-        © {new Date().getFullYear()} {name}
+        © {new Date().getFullYear()} {name} · <Link href="/privacy" className="underline">{t.privacy.link}</Link>
         {poweredBy && <> · {t.common.poweredBy} <a href={process.env.NEXT_PUBLIC_PLATFORM_URL ?? "#"} className="underline">OnRoad</a></>}
       </div>
     </footer>

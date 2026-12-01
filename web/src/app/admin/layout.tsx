@@ -11,6 +11,7 @@ import { UiLanguageSwitch } from "@/components/admin/ui-language";
 import { siteLocales } from "@/lib/tenant";
 import { tenantPlan } from "@/lib/tenant";
 import { templateFor } from "@/lib/templates";
+import { contactSalesHref } from "@/lib/platform";
 
 export async function generateMetadata() {
   return { title: (await adminT()).t.shell.metaTitle, icons: { icon: "/logo-mark.svg" } };
@@ -23,6 +24,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   // Only plain strings may cross into client components.
   const { theme, themeSystem, themeLight, themeDark, themeSwitch, themeTitle } = t.shell;
   const themeLabels = { theme, themeSystem, themeLight, themeDark, themeSwitch, themeTitle };
+  const upgrade = contactSalesHref(t.ui.upgradeMessage(tenant.name), "Upgrade");
   const status = t.shell.status(tenant.published !== false, templateFor(tenant.theme?.layout).name);
   return (
     <AdminLocaleProvider locale={locale} siteLocales={siteLocales(tenant).locales}>
@@ -54,7 +56,10 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         <div className="mt-auto flex items-center justify-between gap-3 border-t px-4 py-3 text-[0.85rem]">
           <span className="flex min-w-0 flex-col leading-snug">
             <span className="truncate font-medium">{user.email}</span>
-            <span className="a-muted">{t.shell.plan(tenantPlan(tenant).name)}</span>
+            <span className="a-muted">
+              {t.shell.plan(tenantPlan(tenant).name)}
+              {tenantPlan(tenant).id === "free" && upgrade && <> · <a href={upgrade} target="_blank" rel="noreferrer" className="a-link font-medium">{t.ui.upgrade}</a></>}
+            </span>
           </span>
           <form action={signOut}><button className="a-link min-h-11 whitespace-nowrap">{t.shell.signOut}</button></form>
         </div>

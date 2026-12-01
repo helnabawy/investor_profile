@@ -100,7 +100,7 @@ export function SettingsForm({ tenant, multi, rootDomain, planName, customDomain
               </div>
             ))}
           </div>
-          {!customDomains && <UpgradeNote>{st.domainUpgrade(planName)}</UpgradeNote>}
+          {!customDomains && <UpgradeNote site={tenant.name}>{st.domainUpgrade(planName)}</UpgradeNote>}
           {customDomains && (
             <>
               <label className="field"><span>{st.customDomains}</span>
