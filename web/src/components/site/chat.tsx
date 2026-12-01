@@ -283,10 +283,11 @@ function inline(s: string): ReactNode[] {
     if (m.index > last) parts.push(s.slice(last, m.index));
     if (m[1]) {
       const href = m[2];
-      if (href.startsWith("/")) parts.push(<Link key={m.index} href={href}>{m[1]}</Link>);
-      else if (/^https?:\/\//.test(href)) parts.push(<a key={m.index} href={href} target="_blank" rel="noreferrer nofollow">{m[1]}</a>);
-      else parts.push(m[1]);
-    } else parts.push(<strong key={m.index}>{m[3]}</strong>);
+      const label = inline(m[1]); // "[**Vista 3**](…)"
+      if (href.startsWith("/")) parts.push(<Link key={m.index} href={href}>{label}</Link>);
+      else if (/^https?:\/\//.test(href)) parts.push(<a key={m.index} href={href} target="_blank" rel="noreferrer nofollow">{label}</a>);
+      else parts.push(<Fragment key={m.index}>{label}</Fragment>);
+    } else parts.push(<strong key={m.index}>{inline(m[3])}</strong>); // "**[Vista 3](…)**" keeps its link
     last = m.index + m[0].length;
   }
   if (last < s.length) parts.push(s.slice(last));
