@@ -253,6 +253,20 @@ const en = {
     gainOf: (x: string) => `Gain ${x}`,
     onMoneyPaid: "on the money paid",
     gainWord: "gain",
+    howToRead: "How to read it",
+    keyBefore: (before: string) => `Price at ${lc(before)}`,
+    keyNow: (now: string) => `Price ${lc(now)}`,
+    keyArrow: "The arrow is the change",
+    keyPlus: "plus",
+    keyEquals: "Together: what the money paid is worth today",
+    inWords: "In plain words",
+    hint: "Hover or tap any row to read it here.",
+    storyPrice: (unit: string, before: string, a: string, now: string, b: string, diff: string, p: string, up: boolean) =>
+      `**${unit}** cost **${a}** at ${lc(before)} and is **${b}** ${lc(now)}. That is **${diff}** ${up ? "more" : "less"}, a ${up ? "rise" : "drop"} of **${p}**.`,
+    storyPsf: (unit: string, before: string, a: string, now: string, b: string, p: string, up: boolean) =>
+      `In a **${unit}**, each square foot cost **${a}** at ${lc(before)} and **${b}** ${lc(now)}, a ${up ? "rise" : "drop"} of **${p}**.`,
+    storyPaid: (unit: string, paid: string, gain: string, per100: string, p: string) =>
+      `An early **${unit}** buyer has paid **${paid}** so far. The unit has gained **${gain}** on top, so every **100** paid has earned about **${per100}**: **${p}** on the money paid.`,
   },
 };
 
@@ -506,6 +520,20 @@ const ar: SiteDict = {
     gainOf: (x) => `المكسب ${x}`,
     onMoneyPaid: "على المبلغ المدفوع",
     gainWord: "مكسب",
+    howToRead: "كيف تقرأ الرسم",
+    keyBefore: (before) => `السعر عند ${before}`,
+    keyNow: (now) => `السعر ${now}`,
+    keyArrow: "السهم يبيّن التغيّر",
+    keyPlus: "زائد",
+    keyEquals: "معاً: قيمة المبلغ المدفوع اليوم",
+    inWords: "ببساطة",
+    hint: "مرّر المؤشر أو المس أي صف لتقرأه هنا.",
+    storyPrice: (unit, before, a, now, b, diff, p, up) =>
+      `**${unit}**: كان سعرها **${a}** عند ${before}، وأصبح **${b}** ${now}، أي ${up ? "بزيادة" : "بانخفاض"} **${diff}** (**${p}**).`,
+    storyPsf: (unit, before, a, now, b, p, up) =>
+      `في **${unit}** كان سعر القدم المربعة **${a}** عند ${before}، وأصبح **${b}** ${now}، أي ${up ? "بزيادة" : "بانخفاض"} **${p}**.`,
+    storyPaid: (unit, paid, gain, per100, p) =>
+      `مشتري **${unit}** المبكر دفع **${paid}** حتى الآن، وارتفعت قيمة الوحدة **${gain}** فوق ذلك. أي إن كل **100** مدفوعة كسبت نحو **${per100}**: **${p}** على المبلغ المدفوع.`,
   },
 };
 

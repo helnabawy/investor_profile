@@ -237,17 +237,32 @@ body:has(main [data-hero]) .site-header:not(.is-solid) {
 .pg-tick { position: absolute; transform: translateX(-50%); font-size: 0.75rem; color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .pg-link { position: absolute; top: 50%; height: 2px; margin-top: -1px; background: color-mix(in srgb, var(--primary) 55%, var(--card)); transform-origin: left; }
 .pg-dot { position: absolute; top: 50%; width: 0.875rem; height: 0.875rem; margin: -0.4375rem 0 0 -0.4375rem; border-radius: 999px; box-shadow: 0 0 0 2px var(--card); }
-.pg-stack { position: absolute; top: 50%; height: 0.875rem; margin-top: -0.4375rem; display: flex; gap: 2px; transform-origin: left; }
+.pg-stack { position: absolute; inset-inline-start: 0; top: 50%; height: 0.875rem; margin-top: -0.4375rem; display: flex; gap: 2px; transform-origin: left; }
 .pg-stack > span { min-width: 2px; }
-.pg-stack > span:first-child { border-radius: 2px 0 0 2px; }
-.pg-stack > span:last-child { border-radius: 0 4px 4px 0; }
-.pg-tip {
-  position: absolute; bottom: calc(100% + 0.25rem); z-index: 5; transform: translateX(-50%); display: flex; flex-direction: column; gap: 1px;
-  min-width: 10rem; padding: 0.55rem 0.75rem; border-radius: var(--radius); background: var(--card); border: 1px solid var(--border);
-  box-shadow: 0 10px 28px -12px rgb(0 0 0 / 0.35); font-size: 0.8rem; line-height: 1.35; color: var(--foreground); white-space: nowrap;
-  opacity: 0; pointer-events: none; transition: opacity 0.15s;
-}
-.pg-row:hover .pg-tip, .pg-row:focus-visible .pg-tip { opacity: 1; }
+.pg-stack > span:first-child { border-start-start-radius: 2px; border-end-start-radius: 2px; }
+.pg-stack > span:last-child { border-start-end-radius: 4px; border-end-end-radius: 4px; }
+.pg-row { cursor: default; transition: background-color 0.15s; }
+.pg-row[data-active] { background: color-mix(in srgb, var(--primary) 7%, transparent); }
+/* Direct labels on the row that teaches the chart. */
+.pg-taught .pg-track { margin-top: 1.5rem; }
+.pg-ann { position: absolute; bottom: calc(50% + 0.75rem); font-size: 0.72rem; font-weight: 500; line-height: 1; color: var(--muted-foreground); white-space: nowrap; }
+.pg-ann-now { color: var(--primary); font-weight: 600; }
+.pg-ann[data-anchor="mid"] { transform: translateX(-50%); }
+.pg-ann[data-anchor="start"] { transform: translateX(-0.45rem); }
+.pg-ann[data-anchor="end"] { transform: translateX(calc(-100% + 0.45rem)); }
+/* Arrowhead on the connector, pointing at today's dot. */
+.pg-link::after { content: ""; position: absolute; top: 50%; right: 0.5rem; width: 0.45rem; height: 0.55rem; margin-top: -0.275rem; background: inherit; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.pg-link.pg-rev::after { right: auto; left: 0.5rem; clip-path: polygon(100% 0, 0 50%, 100% 100%); }
+.pg-link.pg-short::after { display: none; }
+/* The key, drawn with the chart's own marks. */
+.pg-readkey { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; padding: 0.7rem 0.9rem; border-radius: var(--radius); border: 1px dashed var(--border); }
+.pg-key-item { display: inline-flex; align-items: center; gap: 0.5rem; }
+.pg-key-dot { width: 0.75rem; height: 0.75rem; border-radius: 999px; }
+.pg-key-bar { width: 1.5rem; height: 0.6rem; border-radius: 2px; }
+.pg-key-arrow { position: relative; width: 1.75rem; height: 2px; background: color-mix(in srgb, var(--primary) 55%, var(--card)); }
+.pg-key-arrow::after { content: ""; position: absolute; right: -1px; top: 50%; width: 0.45rem; height: 0.55rem; margin-top: -0.275rem; background: inherit; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.pg-key-arrow:dir(rtl) { transform: scaleX(-1); }
+.pg-story { display: flex; flex-direction: column; gap: 0.3rem; padding: 0.85rem 1rem; border-radius: var(--radius); background: var(--muted); }
 /* Entrance: today's dot travels out from the launch dot and the bars grow from the baseline. */
 .pg-chart .pg-moving, .pg-chart .pg-link, .pg-chart .pg-stack { transition: left 0.5s cubic-bezier(.2,.7,.2,1), width 0.5s cubic-bezier(.2,.7,.2,1), transform 0.5s cubic-bezier(.2,.7,.2,1); }
 .pg-chart[data-phase="armed"] .pg-moving { left: var(--from) !important; }
