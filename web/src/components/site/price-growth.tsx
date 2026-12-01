@@ -67,17 +67,19 @@ export function PriceGrowthSection({ growth, currency }: { growth: PriceGrowth; 
   const inStock = stockRows.reduce((n, r) => n + r.available!, 0);
   const soldOut = stockRows.filter((r) => r.available === 0).map((r) => r.unit);
 
-  // Both bar charts use one encoding, so it is learned once: light is where the money started,
-  // dark is what it gained on top.
-  const paidBars: Bar[] = paidRows.map((r) => ({
-    unit: r.unit,
-    base: r.paid!,
-    gain: Math.max(r.gain, 0),
-    value: pct(r.paidReturn!),
-    sub: `${short(r.gain)} ${g.gainWord}`,
-    story: g.storyPaid(r.unit, price(r.paid), price(r.gain), formatNumber(Math.round(r.paidReturn! * 100), locale), pct(r.paidReturn!)),
+  // Both charts read the same way: a starting amount, an arrow, what it became or earned, the
+  // change, and a bar underneath (light = the starting amount, dark = the gain on top).
+  const priceItems: CompareItem[] = rows.map((r) => ({
+    unit: r.unit, base: Math.min(r.before, r.now), gain: Math.max(r.gain, 0),
+    from: short(r.before), to: short(r.now), pct: pct(r.growth),
+    sub: r.gain > 0 ? `${short(r.gain)} ${g.gainWord}` : null,
+    aria: `${r.unit}: ${before} ${price(r.before)}, ${now} ${price(r.now)}, ${pct(r.growth)}`,
   }));
-  const topPaid = paidRows.reduce((bi, r, i) => (r.paidReturn! > paidRows[bi].paidReturn! ? i : bi), 0);
+  const paidItems: CompareItem[] = paidRows.map((r) => ({
+    unit: r.unit, base: r.paid!, gain: Math.max(r.gain, 0),
+    from: short(r.paid!), to: short(r.gain), pct: pct(r.paidReturn!), sub: null,
+    aria: `${r.unit}: ${g.paidSoFar} ${price(r.paid)}, ${g.gain} ${price(r.gain)}, ${pct(r.paidReturn!)} ${g.onMoneyPaid}`,
+  }));
 
   return (
     <section aria-labelledby="growth-title" className="c-card flex flex-col gap-8 p-5 sm:p-7">
@@ -111,12 +113,12 @@ export function PriceGrowthSection({ growth, currency }: { growth: PriceGrowth; 
       </dl>
 
       <Chart title={g.chartTitle(g.unitPrice, before, now)} keys={[[g.keyBefore(before), "pg-before"], [g.gainSince(before), "pg-now"]]}>
-        <CompareRows rows={rows} before={before} now={now} currency={currency} change={g.change} gainWord={g.gainWord} locale={locale} />
+        <CompareRows items={priceItems} heads={[before, now, g.change]} currency={currency} locale={locale} />
       </Chart>
 
-      {paidBars.length > 0 && (
+      {paidItems.length > 0 && (
         <Chart title={g.paidEarned} sub={g.paidEarnedSub} keys={[[g.paidSoFar, "pg-paid"], [g.gainSince(before), "pg-now"]]}>
-          <SplitBars bars={paidBars} start={topPaid} locale={locale} />
+          <CompareRows items={paidItems} heads={[g.paidSoFar, g.gain, g.returnHead]} currency={currency} locale={locale} />
         </Chart>
       )}
 
@@ -190,86 +192,40 @@ function Chart({ title, sub, keys, children }: { title: string; sub?: string; ke
   );
 }
 
-/** Renders a dictionary sentence where **figures** are marked for emphasis. */
-function Words({ text }: { text: string }) {
-  return <>{text.split("**").map((t, i) => (i % 2 ? <strong key={i} className="font-semibold text-foreground">{t}</strong> : t))}</>;
-}
-
-/** The selected row or dot, said in one sentence. */
-function Story({ text }: { text: string }) {
-  return <p aria-live="polite" className="pg-story"><Words text={text} /></p>;
-}
-
-type Bar = { unit: string; base: number; gain: number; value: string; sub: string; story: string };
-
-/** One bar per unit type: the light part is the starting amount, the dark part the gain on top. */
-function SplitBars({ bars, start, locale }: { bars: Bar[]; start: number; locale: Locale }) {
-  const [ref, phase] = useEnter<HTMLUListElement>();
-  const [active, setActive] = useState(start);
-  const max = Math.max(...bars.map((b) => b.base + b.gain));
-  const cur = bars[Math.min(active, bars.length - 1)];
-  return (
-    <div className="flex flex-col gap-2">
-      <ul ref={ref} data-phase={phase} className="pg-chart flex flex-col">
-        {bars.map((b, i) => (
-          <li key={b.unit} tabIndex={0} data-active={i === active || undefined} className="pg-row" style={{ "--i": i } as React.CSSProperties}
-            onMouseEnter={() => setActive(i)} onFocus={() => setActive(i)} onClick={() => setActive(i)}
-            aria-label={b.story.replaceAll("**", "")}>
-            <span className="pg-label font-medium">{b.unit}</span>
-            <span className="pg-track" aria-hidden>
-              <span className="pg-stack" style={{ width: `${((b.base + b.gain) / max) * 100}%`, transformOrigin: locale === "ar" ? "right" : "left" }}>
-                <span className="pg-before" style={{ flexGrow: b.base }} />
-                {b.gain > 0 && <span className="pg-now" style={{ flexGrow: b.gain }} />}
-              </span>
-            </span>
-            <span className="pg-value" aria-hidden>
-              <span className="c-figure" dir="ltr">{b.value}</span>
-              <span className="text-sm font-semibold text-primary" dir="auto">{b.sub}</span>
-            </span>
-          </li>
-        ))}
-      </ul>
-      <Story text={cur.story} />
-    </div>
-  );
-}
+type CompareItem = { unit: string; base: number; gain: number; from: string; to: string; pct: string; sub: string | null; aria: string };
 
 /**
- * Launch price against today's, one row per unit type, read at a glance: the two prices side by
- * side under named columns, the change beside them, and the bar (launch + rise) underneath.
+ * One row per unit type, read at a glance: the starting amount and what it became side by side
+ * under named columns, the change beside them, and the bar (start + gain) underneath.
  */
-function CompareRows({ rows, before, now, currency, change, gainWord, locale }: { rows: GrowthRow[]; before: string; now: string; currency: string; change: string; gainWord: string; locale: Locale }) {
+function CompareRows({ items, heads, currency, locale }: { items: CompareItem[]; heads: [string, string, string]; currency: string; locale: Locale }) {
   const [ref, phase] = useEnter<HTMLUListElement>();
-  const short = (n: number) => formatPrice(n, "", locale).trim();
   const Arrow = locale === "ar" ? ArrowLeft : ArrowRight;
-  const max = Math.max(...rows.map((r) => Math.max(r.before, r.now)));
+  const max = Math.max(...items.map((it) => it.base + it.gain));
   return (
     <div className="flex flex-col">
       <div className="pg-cmp pg-cmp-head" aria-hidden>
         <span className="pg-label" />
-        <span className="pg-nums">
-          <span>{before}</span><span className="pg-arrow" /><span>{now}</span>
-        </span>
-        <span className="pg-pct">{change}</span>
+        <span className="pg-nums"><span>{heads[0]}</span><span className="pg-arrow" /><span>{heads[1]}</span></span>
+        <span className="pg-pct">{heads[2]}</span>
       </div>
       <ul ref={ref} data-phase={phase} className="pg-chart flex flex-col">
-        {rows.map((r, i) => (
-          <li key={r.unit} className="pg-cmp" style={{ "--i": i } as React.CSSProperties}
-            aria-label={`${r.unit}: ${before} ${formatPrice(r.before, currency, locale)}, ${now} ${formatPrice(r.now, currency, locale)}, ${pct(r.growth)}`}>
-            <span className="pg-label font-semibold">{r.unit}</span>
+        {items.map((it, i) => (
+          <li key={it.unit} className="pg-cmp" style={{ "--i": i } as React.CSSProperties} aria-label={it.aria}>
+            <span className="pg-label font-semibold">{it.unit}</span>
             <span className="pg-nums" aria-hidden>
-              <span className="pg-was">{short(r.before)}</span>
+              <span className="pg-was">{it.from}</span>
               <Arrow className="pg-arrow" size={16} strokeWidth={2.25} />
-              <span className="pg-is c-figure">{short(r.now)}</span>
+              <span className="pg-is c-figure">{it.to}</span>
             </span>
             <span className="pg-pct" aria-hidden>
-              <span className="text-[1.05rem] font-bold text-primary" dir="ltr">{pct(r.growth)}</span>
-              {r.gain > 0 && <span className="text-xs text-muted-foreground">{short(r.gain)} {gainWord}</span>}
+              <span className="text-[1.05rem] font-bold text-primary" dir="ltr">{it.pct}</span>
+              {it.sub && <span className="text-xs text-muted-foreground">{it.sub}</span>}
             </span>
             <span className="pg-track" aria-hidden>
-              <span className="pg-stack" style={{ width: `${(Math.max(r.before, r.now) / max) * 100}%`, transformOrigin: locale === "ar" ? "right" : "left" }}>
-                <span className="pg-before" style={{ flexGrow: Math.min(r.before, r.now) }} />
-                {r.gain > 0 && <span className="pg-now" style={{ flexGrow: r.gain }} />}
+              <span className="pg-stack" style={{ width: `${((it.base + it.gain) / max) * 100}%`, transformOrigin: locale === "ar" ? "right" : "left" }}>
+                <span className="pg-before" style={{ flexGrow: it.base }} />
+                {it.gain > 0 && <span className="pg-now" style={{ flexGrow: it.gain }} />}
               </span>
             </span>
           </li>

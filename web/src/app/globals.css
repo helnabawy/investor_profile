@@ -216,16 +216,7 @@ body:has(main [data-hero]) .site-header:not(.is-solid) {
 .pg-before, .pg-paid { background: color-mix(in srgb, var(--primary) 32%, var(--card)); }
 .pg-now { background: var(--primary); }
 .pg-key { width: 0.75rem; height: 0.75rem; border-radius: 3px; }
-.pg-row {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "label value" "track track";
-  column-gap: 1rem; row-gap: 0.4rem; align-items: center; padding: 0.6rem 0.5rem; margin: 0 -0.5rem; border-radius: var(--radius);
-  outline: none; cursor: default; transition: background-color 0.15s;
-}
-@media (min-width: 640px) { .pg-row { grid-template-columns: 7.5rem minmax(0, 1fr) 6.5rem; grid-template-areas: "label track value"; } }
-.pg-row:hover, .pg-row[data-active] { background: color-mix(in srgb, var(--primary) 7%, transparent); }
-.pg-row:focus-visible { box-shadow: inset 0 0 0 2px var(--primary); }
 .pg-label { grid-area: label; line-height: 1.25; }
-.pg-value { grid-area: value; display: flex; flex-direction: column; align-items: flex-end; line-height: 1.2; }
 .pg-track { grid-area: track; position: relative; height: 1rem; }
 .pg-stack { position: absolute; inset-inline-start: 0; top: 0; bottom: 0; display: flex; gap: 2px; }
 .pg-stack > span { min-width: 3px; }
@@ -250,7 +241,6 @@ body:has(main [data-hero]) .site-header:not(.is-solid) {
 .pg-cmp-head { padding: 0 0 0.4rem; font-size: 0.75rem; font-weight: 600; color: var(--muted-foreground); text-transform: uppercase; letter-spacing: 0.04em; }
 .pg-cmp-head .pg-arrow { width: 1px; }
 @media (max-width: 639.98px) { .pg-cmp-head { grid-template-areas: "nums pct"; } .pg-cmp-head .pg-label { display: none; } .pg-cmp .pg-nums { justify-content: start; } .pg-cmp .pg-nums > :first-child { text-align: start; } }
-.pg-story { min-height: 3.2em; font-size: 0.95rem; line-height: 1.6; color: var(--muted-foreground); }
 /* Entrance: bars grow from the start edge once, when scrolled into view. */
 .pg-chart .pg-stack { transition: transform 0.5s cubic-bezier(.2,.7,.2,1); }
 .pg-chart[data-phase="armed"] .pg-stack { transform: scaleX(0); }
