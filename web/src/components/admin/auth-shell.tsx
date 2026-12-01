@@ -21,7 +21,7 @@ export async function AuthShell({ title, subtitle, children, aside }: { title: s
     <AdminLocaleProvider locale={locale} siteLocales={["en", "ar"]}>
       <div className={`admin ${platformFont.variable} ${platformArabicFont.variable} flex min-h-screen bg-canvas`}>
         <main className="flex min-w-0 flex-[1_1_440px] flex-col px-6 py-6 md:px-8">
-          <div className="flex items-center justify-between gap-3"><Logo /><div className="flex items-center gap-2"><UiLanguageSwitch /><ThemeToggle labels={themeLabels} /></div></div>
+          <div className="flex items-center justify-between gap-3"><Logo label={t.states.logoHome} /><div className="flex items-center gap-2"><UiLanguageSwitch /><ThemeToggle labels={themeLabels} /></div></div>
           <div className="m-auto flex w-full max-w-[420px] flex-col gap-7 py-12">
             <div className="flex flex-col gap-1.5">
               <h1 className="text-[1.9rem] font-semibold leading-tight tracking-[-0.02em]">{title}</h1>

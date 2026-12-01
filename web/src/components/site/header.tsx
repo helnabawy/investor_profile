@@ -33,7 +33,7 @@ export function SiteHeader({ name, logoUrl, nav, phone, cta }: Props) {
         <Link href="/" className="flex min-h-11 items-center gap-3">
           {logoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={logoUrl} alt={name} className="h-9 w-auto" />
+            <img src={logoUrl} alt={name} className="h-9 w-auto max-w-[180px] object-contain object-left rtl:object-right" />
           ) : (
             <>
               <span aria-hidden className="flex h-10 w-10 items-center justify-center rounded-[calc(var(--radius)-2px)] bg-primary font-heading text-[0.95rem] font-bold text-primary-foreground">{initials(name)}</span>

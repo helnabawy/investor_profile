@@ -16,9 +16,9 @@ export function LogoMark({ size = 36, className = "" }: { size?: number; classNa
   );
 }
 
-export function Logo({ href = "/" }: { href?: string }) {
+export function Logo({ href = "/", label = "OnRoad home" }: { href?: string; label?: string }) {
   return (
-    <Link href={href} aria-label="OnRoad home" className="flex min-h-11 items-center gap-2 text-xl font-bold tracking-[-0.03em] text-ink">
+    <Link href={href} aria-label={label} className="flex min-h-11 items-center gap-2 text-xl font-bold tracking-[-0.03em] text-ink">
       <LogoMark />
       <span>On<span className="font-normal">Road</span></span>
     </Link>

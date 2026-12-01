@@ -62,7 +62,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
           <p className="a-muted mt-1">{tenant.published === false ? o.notLiveAt : o.liveAt} <a href={url} target="_blank" rel="noreferrer" className="a-link break-all"><bdi dir="ltr">{url.replace(/^https?:\/\//, "")}</bdi></a></p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <a href={url} target="_blank" rel="noreferrer" className="a-btn a-btn-ghost">{t.shell.viewSite} <ExternalLink size={15} aria-hidden /></a>
+          <a href={url} target="_blank" rel="noreferrer" className="a-btn a-btn-ghost">{t.shell.viewSite} <ExternalLink size={15} aria-hidden className="rtl:-scale-x-100" /></a>
           <Link href="/admin/projects/new" className="a-btn a-btn-primary"><Plus size={16} aria-hidden /> {o.addProject}</Link>
         </div>
       </div>

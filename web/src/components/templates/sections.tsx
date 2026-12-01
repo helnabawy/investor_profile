@@ -35,7 +35,7 @@ const facts = (p: Project, { t, locale }: L) => [p.area, statusLabel(p.status, l
 
 function Img({ src, alt = "", className }: { src: string; alt?: string; className: string }) {
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={src} alt={alt} loading="lazy" className={className} />;
+  return <img src={src} alt={alt} loading="lazy" decoding="async" className={className} />;
 }
 
 function Ask({ tenant, p, shape, l }: { tenant: Tenant; p: P; shape: "pill" | "field" | "line"; l: L }) {

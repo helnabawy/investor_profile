@@ -72,9 +72,10 @@ async function TenantShell({ children, params }: Props) {
   const tenant = await requireTenant((await params).site);
   const { t, locale } = await siteT();
   const theme = resolveTheme(tenant.theme);
-  const fonts = googleFontsHref(theme, locale, arabicFont(tenant.theme));
   const ai = tenant.ai_config ?? {};
   const layout = siteLayout(tenant.theme);
+  // The lounge UI face rides in the same stylesheet request as the theme fonts.
+  const fonts = googleFontsHref(theme, locale, arabicFont(tenant.theme), layout === "lounge" ? ["family=Hanken+Grotesk:wght@400;500;600"] : []);
   const chat = ai.enabled !== false && (
     <ChatWidget
       storageKey={tenant.slug}
@@ -88,11 +89,11 @@ async function TenantShell({ children, params }: Props) {
     <>
       {fonts && (
         <>
+          <link rel="preconnect" href="https://fonts.googleapis.com" />
           <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
           <link rel="stylesheet" href={fonts} />
         </>
       )}
-      {layout === "lounge" && <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap" />}
       <style dangerouslySetInnerHTML={{ __html: themeCss(theme, locale, arabicFont(tenant.theme)) }} />
     </>
   );

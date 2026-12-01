@@ -217,10 +217,12 @@ export function themeCss(t: ThemeTokens, locale: "en" | "ar" = "en", arabic: Ara
   return `:root{--background:${t.background};--foreground:${t.foreground};--card:${t.card};--muted:${t.muted};--muted-foreground:${t.mutedForeground};--border:${t.border};--primary:${t.primary};--primary-foreground:${t.primaryForeground};--accent:${t.accent};--radius:${t.radius};--font-heading:"${t.headingFont}",${ar}Georgia,serif;--font-body:"${t.bodyFont}",${ar}system-ui,sans-serif;}${ui}`;
 }
 
-export function googleFontsHref(t: ThemeTokens, locale: "en" | "ar" = "en", arabic: ArabicFont = DEFAULT_ARABIC_FONT) {
+/** One stylesheet for every face the site needs; `extra` are ready-made "family=…" parts (e.g. the lounge UI face). */
+export function googleFontsHref(t: ThemeTokens, locale: "en" | "ar" = "en", arabic: ArabicFont = DEFAULT_ARABIC_FONT, extra: string[] = []) {
   const fams = Array.from(new Set([t.headingFont, t.bodyFont]))
     .filter((f) => (FONTS as readonly string[]).includes(f))
     .map((f) => `family=${f.replace(/ /g, "+")}${FONT_WEIGHTS[f] ?? ":wght@400;500;600;700"}`);
   if (locale === "ar" && ![t.headingFont, t.bodyFont].includes(arabic)) fams.push(`family=${arabic.replace(/ /g, "+")}${ARABIC_FONTS[arabic]}`);
+  fams.push(...extra);
   return fams.length ? `https://fonts.googleapis.com/css2?${fams.join("&")}&display=swap` : null;
 }

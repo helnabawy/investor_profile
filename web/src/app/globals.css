@@ -140,6 +140,15 @@ body:has(> :is(.platform, .admin)) { background: var(--c-canvas); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body:has(> :is(.platform, .admin)) { background: #0b1018; } }
 
 
+/* Anchor links land below the fixed site header, not under it. */
+html { scroll-padding-top: 5.5rem; }
+/* Keyboard focus is always visible; components with their own ring override this (it has no specificity). */
+:where(a, button, summary, [tabindex]):focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+/* Placeholder blocks for loading screens: tinted from the text colour, so they suit any theme. */
+.skel { border-radius: var(--radius, 0.5rem); background: color-mix(in srgb, currentColor 9%, transparent); animation: skel 1.4s ease-in-out infinite; }
+@keyframes skel { 50% { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) { .skel { animation: none; } }
+
 html {
   scroll-behavior: smooth;
 }

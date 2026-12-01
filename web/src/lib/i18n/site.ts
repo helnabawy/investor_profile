@@ -257,6 +257,15 @@ const en = {
     storyPaid: (unit: string, paid: string, gain: string, per100: string, p: string) =>
       `An early **${unit}** buyer has paid **${paid}** so far. The unit has gained **${gain}** on top, so every **100** paid has earned about **${per100}**: **${p}** on the money paid.`,
   },
+  states: {
+    notFoundTitle: "We can't find that page",
+    notFoundBody: "It may have moved, or the link may be out of date.",
+    backHome: "Back to home",
+    errorTitle: "Something went wrong",
+    errorBody: "This page didn't load. Try again in a moment.",
+    retry: "Try again",
+    loading: "Loading",
+  },
 };
 
 export type SiteDict = typeof en;
@@ -512,6 +521,15 @@ const ar: SiteDict = {
       `**${unit}**: كان سعرها **${a}** عند ${before}، وأصبح **${b}** ${now}، أي ${up ? "بزيادة" : "بانخفاض"} **${diff}** (**${p}**).`,
     storyPaid: (unit, paid, gain, per100, p) =>
       `مشتري **${unit}** المبكر دفع **${paid}** حتى الآن، وارتفعت قيمة الوحدة **${gain}** فوق ذلك. أي إن كل **100** مدفوعة كسبت نحو **${per100}**: **${p}** على المبلغ المدفوع.`,
+  },
+  states: {
+    notFoundTitle: "لم نعثر على هذه الصفحة",
+    notFoundBody: "ربما نُقلت الصفحة، أو أن الرابط قديم.",
+    backHome: "العودة إلى الرئيسية",
+    errorTitle: "حدث خطأ ما",
+    errorBody: "تعذّر تحميل هذه الصفحة. حاول مرة أخرى بعد قليل.",
+    retry: "حاول مرة أخرى",
+    loading: "جارٍ التحميل",
   },
 };
 

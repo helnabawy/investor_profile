@@ -106,7 +106,7 @@ export default async function Landing() {
               </div>
               <div className="relative flex min-h-[300px] flex-col justify-end overflow-hidden bg-[#10221b] text-[#f6f4ef] md:min-h-[400px]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={IMG("1512453979798-5ea266f8880c", 1800)} alt="Example agent site with a Dubai skyline behind a headline and a question box" className="p-photo absolute inset-0 h-full w-full object-cover object-[center_40%]" />
+                <img src={IMG("1512453979798-5ea266f8880c", 1800)} alt="Example agent site with a Dubai skyline behind a headline and a question box" fetchPriority="high" className="p-photo absolute inset-0 h-full w-full object-cover object-[center_40%]" />
                 <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,rgb(10_22_17/0.5)_0%,rgb(10_22_17/0.3)_35%,rgb(10_22_17/0.92)_100%)]" />
                 <div className="relative flex flex-col gap-3.5 px-6 pb-24 pt-14 md:px-9 md:pb-28">
                   <p className="max-w-[19ch] text-balance font-[Georgia,serif] text-[clamp(1.4rem,2.3vw,2.1rem)] leading-[1.08]">Invest in Dubai property with clear numbers and one advisor you can reach.</p>
@@ -148,7 +148,7 @@ export default async function Landing() {
               {[["1486406146926-c627a92ad1ab", "Marina Vista Residences", "From AED 1.45M · 60/40"], ["1546412414-8035e1776c9a", "Downtown Arc Tower", "From AED 1.15M · Ready"]].map(([id, t, s]) => (
                 <div key={t} className="min-w-0 flex-1 overflow-hidden rounded-[3px] border border-[#dad6ca] bg-white">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={IMG(id, 600)} alt="" className="block h-28 w-full object-cover" />
+                  <img src={IMG(id, 600)} alt="" loading="lazy" className="block h-28 w-full object-cover" />
                   <p className="px-3 py-2.5 font-[Georgia,serif] text-[0.95rem] leading-tight">{t}<span className="mt-1 block font-[family-name:var(--font-platform)] text-[0.8rem] text-[#4c5952]">{s}</span></p>
                 </div>
               ))}

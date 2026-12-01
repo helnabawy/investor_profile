@@ -15,7 +15,7 @@ export default async function ConciergePage({ params }: { params: Promise<{ site
       <p className="eyebrow mb-3">{t.common.aiConcierge}</p>
       <h1 className="text-3xl md:text-5xl">{t.pages.askAnything(ai.assistantName || tenant.name)}</h1>
       <p className="mt-3 text-lg text-muted-foreground">{t.pages.conciergeIntro}</p>
-      <div className="mt-8 h-[640px] max-h-[75vh] overflow-hidden rounded-[var(--radius)] border bg-background">
+      <div className="mt-8 h-[640px] max-h-[75dvh] overflow-hidden rounded-[var(--radius)] border bg-background">
         <ConciergeChat
           storageKey={tenant.slug}
           assistantName={ai.assistantName || t.common.assistantName(tenant.name)}

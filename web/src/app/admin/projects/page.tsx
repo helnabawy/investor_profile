@@ -44,8 +44,8 @@ export default async function ProjectsAdmin({ searchParams }: { searchParams: Pr
       </nav>
 
       <div className="overflow-x-auto rounded-xl border bg-surface">
-        <div className="stagger min-w-[880px]">
-          <div aria-hidden className={`grid ${COLS} gap-4 px-5 py-3 text-[0.85rem] font-medium text-quiet`}>
+        <div className="stagger md:min-w-[880px]">
+          <div aria-hidden className={`hidden ${COLS} gap-4 px-5 py-3 md:grid text-[0.85rem] font-medium text-quiet`}>
             <span>{tp.colProject}</span><span>{tp.colStatus}</span><span>{tp.colPrice}</span><span>{tp.colHandover}</span><span>{tp.colPlan}</span><span>{tp.colOnSite}</span><span />
           </div>
           {projects.map((p) => {
@@ -54,11 +54,11 @@ export default async function ProjectsAdmin({ searchParams }: { searchParams: Pr
             const label = statusLabel(key);
             const meta = [p.area, p.property_type, p.featured && tp.featured].filter(Boolean).join(" · ");
             return (
-              <Link key={p.id} href={`/admin/projects/${p.id}`} className={`a-row grid ${COLS} min-h-[76px] items-center gap-4 border-t px-5 py-2`}>
-                <span className="flex min-w-0 items-center gap-3.5">
+              <Link key={p.id} href={`/admin/projects/${p.id}`} className={`a-row flex min-h-[76px] flex-wrap items-center gap-x-3 gap-y-2 border-t px-4 py-3 md:grid ${COLS} md:gap-4 md:px-5 md:py-2`}>
+                <span className="flex w-full min-w-0 items-center gap-3.5 md:w-auto">
                   {p.images[0] ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={p.images[0]} alt="" className="h-[54px] w-[72px] shrink-0 rounded-md border object-cover" />
+                    <img src={p.images[0]} alt="" loading="lazy" className="h-[54px] w-[72px] shrink-0 rounded-md border object-cover" />
                   ) : (
                     <span className="flex h-[54px] w-[72px] shrink-0 items-center justify-center rounded-md border border-warning-line bg-warning-soft text-center text-xs font-medium text-warning">{tp.noPhoto}</span>
                   )}
@@ -69,10 +69,10 @@ export default async function ProjectsAdmin({ searchParams }: { searchParams: Pr
                 </span>
                 <span><span className={`a-pill ${cls}`}>{label}</span></span>
                 <span className="tabular-nums">{p.price_from ? formatFullPrice(p.price_from, p.currency, locale) : "—"}</span>
-                <span className="text-[0.95rem]">{p.handover ?? "—"}</span>
-                <span className="truncate text-[0.95rem] text-ink-2">{p.payment_plan ?? "—"}</span>
+                <span className="text-[0.95rem] max-md:hidden">{p.handover ?? "—"}</span>
+                <span className="truncate text-[0.95rem] text-ink-2 max-md:hidden">{p.payment_plan ?? "—"}</span>
                 <span className={`text-[0.9rem] font-medium ${p.published ? "text-success" : "text-quiet"}`}>{p.published ? t.ui.published : tp.hidden}</span>
-                <ChevronRight size={18} className="text-faint rtl:-scale-x-100" aria-hidden />
+                <ChevronRight size={18} className="text-faint rtl:-scale-x-100 max-md:hidden" aria-hidden />
               </Link>
             );
           })}

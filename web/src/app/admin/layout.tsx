@@ -29,7 +29,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     <div className={`admin ${platformFont.variable} ${platformArabicFont.variable} flex min-h-screen bg-sunken`}>
       <aside className="sticky top-0 hidden h-screen w-[248px] shrink-0 flex-col overflow-y-auto border-e bg-surface md:flex">
         <div className="flex flex-col gap-3.5 border-b px-4 pb-3.5 pt-3">
-          <Logo href="/admin" />
+          <Logo href="/admin" label={t.states.logoHome} />
           {sites.length > 1 ? (
             <form action={async (f) => { "use server"; await switchTenant(String(f.get("t"))); }} className="flex gap-2">
               <select name="t" defaultValue={tenant.id} className="a-input text-sm" aria-label={t.shell.switchSite}>
@@ -47,7 +47,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             </div>
           )}
           <a href={siteUrl(tenant)} target="_blank" rel="noreferrer" className="a-link -mt-1 inline-flex min-h-11 items-center gap-1.5 px-1 text-sm">
-            {t.shell.viewSite} <ExternalLink size={14} aria-hidden />
+            {t.shell.viewSite} <ExternalLink size={14} aria-hidden className="rtl:-scale-x-100" />
           </a>
         </div>
         <AdminNav newLeads={newLeads ?? 0} />

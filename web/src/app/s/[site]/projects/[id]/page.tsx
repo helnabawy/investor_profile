@@ -70,10 +70,10 @@ export default async function ProjectPage({ params }: Props) {
       {cover && (
         <div className="flex flex-wrap gap-4">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={cover} alt={p.title} className="h-[min(460px,62vw)] min-w-0 flex-[2_1_30rem] rounded-[calc(var(--radius)+8px)] object-cover" />
+          <img src={cover} alt={p.title} fetchPriority="high" className="h-[min(460px,62vw)] min-w-0 flex-[2_1_30rem] rounded-[calc(var(--radius)+8px)] object-cover" />
           {rest[0] && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={rest[0]} alt="" className="h-[min(460px,62vw)] min-w-0 flex-[1_1_18rem] rounded-[calc(var(--radius)+8px)] object-cover" />
+            <img src={rest[0]} alt={p.title} className="h-[min(460px,62vw)] min-w-0 flex-[1_1_18rem] rounded-[calc(var(--radius)+8px)] object-cover" />
           )}
         </div>
       )}
@@ -132,7 +132,7 @@ export default async function ProjectPage({ params }: Props) {
             <div className="grid gap-4 sm:grid-cols-2">
               {rest.slice(1).map((src) => (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img key={src} src={src} alt="" loading="lazy" className="aspect-[4/3] w-full rounded-[calc(var(--radius)+4px)] object-cover" />
+                <img key={src} src={src} alt={p.title} loading="lazy" decoding="async" className="aspect-[4/3] w-full rounded-[calc(var(--radius)+4px)] object-cover" />
               ))}
             </div>
           )}

@@ -121,7 +121,7 @@ async function SectionView({ s, tenant, layout, index, next }: { s: Section; ten
           <div className="relative min-w-0 flex-[1_1_24rem]">
             {str(p.image) ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={str(p.image)} alt="" className="block h-[min(560px,70vw)] min-h-[340px] w-full rounded-[calc(var(--radius)+8px)] object-cover" />
+              <img src={str(p.image)} alt="" fetchPriority="high" className="block h-[min(560px,70vw)] min-h-[340px] w-full rounded-[calc(var(--radius)+8px)] object-cover" />
             ) : <div className="h-[460px] rounded-[calc(var(--radius)+8px)] bg-muted" />}
             {featured && (
               <Link href={`/projects/${featured.id}`} className="absolute inset-x-4 bottom-4 flex flex-wrap items-center justify-between gap-x-5 gap-y-2 rounded-[calc(var(--radius)+2px)] bg-card px-5 py-4 shadow-[0_10px_28px_rgb(0_0_0/0.18)] transition hover:-translate-y-0.5 sm:inset-x-5 sm:bottom-5">
@@ -191,7 +191,7 @@ async function SectionView({ s, tenant, layout, index, next }: { s: Section; ten
         <section data-hero className="relative flex min-h-[88vh] items-end overflow-hidden text-white">
           {str(p.image) && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={str(p.image)} alt="" className="absolute inset-0 h-full w-full object-cover" />
+            <img src={str(p.image)} alt="" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" />
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/20" />
           <div className="relative mx-auto w-full max-w-7xl px-5 pb-20 pt-40 md:pb-28">
@@ -312,10 +312,10 @@ async function SectionView({ s, tenant, layout, index, next }: { s: Section; ten
       return (
         <Wrap>
           <Heading title={str(p.title)} />
-          <div className="columns-1 gap-4 sm:columns-2 lg:columns-3">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {arr<string>(p.images).map((src, i) => (
               // eslint-disable-next-line @next/next/no-img-element
-              <img key={i} src={src} alt="" loading="lazy" className="mb-4 w-full rounded-[var(--radius)]" />
+              <img key={i} src={src} alt="" loading="lazy" decoding="async" className="aspect-[4/3] w-full rounded-[var(--radius)] bg-muted object-cover" />
             ))}
           </div>
         </Wrap>

@@ -38,20 +38,50 @@ export function ChatWidget({ hideOnHome, ...props }: ChatProps & { hideOnHome?: 
       window.removeEventListener("hashchange", onHash);
     };
   }, []);
+  // Open: Escape closes, focus moves into the panel, and on phones (where the panel covers the
+  // page) the page behind stops scrolling. Closing hands focus back to the launcher.
+  const panelRef = useRef<HTMLDivElement>(null);
+  const launcherRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const launcher = launcherRef.current;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    panelRef.current?.focus({ preventScroll: true });
+    const phone = window.matchMedia("(max-width: 639px)").matches;
+    if (phone) document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      if (phone) document.body.style.overflow = "";
+      launcher?.focus({ preventScroll: true });
+    };
+  }, [open]);
   // The lounge home page *is* the chat, so the floating launcher would duplicate it.
   if (pathname?.endsWith("/concierge") || (hideOnHome && pathname === "/")) return null;
 
   return (
     <>
       {open && (
-        <div className="chat-pop fixed inset-x-3 bottom-3 top-20 z-50 flex flex-col overflow-hidden rounded-[calc(var(--radius)+6px)] border bg-background shadow-2xl sm:inset-auto sm:bottom-24 sm:end-6 sm:h-[620px] sm:max-h-[calc(100vh-8rem)] sm:w-[400px]">
+        <div
+          ref={panelRef}
+          role="dialog"
+          aria-label={t.common.chatWith(props.assistantName)}
+          tabIndex={-1}
+          className="chat-pop fixed inset-x-3 bottom-3 top-20 z-50 flex flex-col overflow-hidden rounded-[calc(var(--radius)+6px)] border bg-background shadow-2xl outline-none sm:inset-auto sm:bottom-24 sm:end-6 sm:h-[620px] sm:max-h-[calc(100dvh-8rem)] sm:w-[400px]"
+        >
           <ChatPanel {...props} initialQuestion={question} onQuestionSent={clearQuestion} onClose={() => setOpen(false)} />
         </div>
       )}
+      {/* On phones the open panel has its own close button; the launcher would sit on the send button. */}
       <button
+        ref={launcherRef}
         onClick={() => setOpen((o) => !o)}
         aria-label={open ? t.chat.close : t.common.chatWith(props.assistantName)}
-        className="fixed bottom-5 end-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-xl transition hover:scale-105 sm:bottom-6 sm:end-6"
+        aria-expanded={open}
+        className={cn(
+          "fixed bottom-5 end-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-xl transition hover:scale-105 sm:bottom-6 sm:end-6",
+          open && "max-sm:hidden",
+        )}
       >
         {open ? <X /> : <MessageCircle />}
       </button>
@@ -163,15 +193,15 @@ export function ChatPanel({ assistantName, greeting, storageKey, suggestions, on
             <p className="text-xs text-muted-foreground">{t.chat.repliesInstantly}</p>
           </div>
         </div>
-        <div className="flex items-center gap-1">
+        <div className="-me-2 flex items-center">
           {messages.length > 0 && (
-            <button onClick={reset} className="rounded p-2 text-muted-foreground hover:text-foreground" aria-label={t.chat.newConversation} title={t.chat.newConversation}><RotateCcw size={16} /></button>
+            <button onClick={reset} className="flex h-11 w-11 items-center justify-center rounded text-muted-foreground hover:text-foreground" aria-label={t.chat.newConversation} title={t.chat.newConversation}><RotateCcw size={16} /></button>
           )}
-          {onClose && <button onClick={onClose} className="rounded p-2 text-muted-foreground hover:text-foreground" aria-label={t.chat.close}><X size={18} /></button>}
+          {onClose && <button onClick={onClose} className="flex h-11 w-11 items-center justify-center rounded text-muted-foreground hover:text-foreground" aria-label={t.chat.close}><X size={18} /></button>}
         </div>
       </div>
 
-      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-5">
+      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 py-5" aria-live="polite">
         <Bubble role="assistant">{renderMarkdown(greeting)}</Bubble>
         {messages.length === 0 && (
           <div className="flex flex-wrap gap-2 pt-1">
@@ -232,8 +262,8 @@ function Bubble({ role, children }: { role: string; children: ReactNode }) {
   const mine = role === "user";
   return (
     <div className={cn("flex", mine && "justify-end")}>
-      <div className={cn(
-        "prose-chat max-w-[85%] whitespace-pre-wrap rounded-[calc(var(--radius)+4px)] px-3.5 py-2.5 text-[0.95rem] leading-relaxed",
+      <div dir="auto" className={cn(
+        "prose-chat max-w-[85%] whitespace-pre-wrap [overflow-wrap:anywhere] rounded-[calc(var(--radius)+4px)] px-3.5 py-2.5 text-[0.95rem] leading-relaxed",
         mine ? "bubble-user bg-primary text-primary-foreground" : "bubble-assistant bg-muted",
       )}>
         {children}

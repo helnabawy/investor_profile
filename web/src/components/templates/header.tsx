@@ -49,7 +49,7 @@ export function TemplateHeader({ kind, name, tagline, logoUrl, nav, phone, cta, 
         <Link href="/" className="flex min-h-11 min-w-0 flex-col justify-center leading-tight">
           {logoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={logoUrl} alt={name} className="h-9 w-auto" />
+            <img src={logoUrl} alt={name} className="h-9 w-auto max-w-[180px] object-contain object-left rtl:object-right" />
           ) : (
             <>
               <span className={`truncate font-heading ${atelier ? "text-[1.3rem]" : "text-[1.2rem] font-bold tracking-[-0.015em]"}`}>{name}</span>

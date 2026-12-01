@@ -588,6 +588,16 @@ const en = {
     faqRequired: "Question and answer are required.",
     noteRequired: "Title and content are required.",
   },
+  states: {
+    logoHome: "OnRoad home",
+    notFoundTitle: "We can't find that page",
+    notFoundBody: "The link may be out of date, or the site may not be published yet.",
+    backHome: "Go to OnRoad",
+    errorTitle: "This screen didn't load",
+    errorBody: "Your work is safe. Try again, and if it keeps happening, sign out and back in.",
+    retry: "Try again",
+    loading: "Loading",
+  },
 };
 
 export type AdminDict = typeof en;
@@ -1172,6 +1182,16 @@ const ar: AdminDict = {
     planProjects: (max) => `تتضمّن باقتك حتى ${max} مشاريع. قم بالترقية لإضافة المزيد.`,
     faqRequired: "السؤال والإجابة مطلوبان.",
     noteRequired: "العنوان والمحتوى مطلوبان.",
+  },
+  states: {
+    logoHome: "الصفحة الرئيسية لـ OnRoad",
+    notFoundTitle: "لم نعثر على هذه الصفحة",
+    notFoundBody: "ربما يكون الرابط قديماً، أو أن الموقع لم يُنشر بعد.",
+    backHome: "الانتقال إلى OnRoad",
+    errorTitle: "تعذّر تحميل هذه الشاشة",
+    errorBody: "عملك محفوظ. حاول مرة أخرى، وإن تكرر الأمر فسجّل الخروج ثم ادخل من جديد.",
+    retry: "حاول مرة أخرى",
+    loading: "جارٍ التحميل",
   },
 };
 

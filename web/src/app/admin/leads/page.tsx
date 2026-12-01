@@ -48,18 +48,18 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
             ))}
           </nav>
           <div className="overflow-x-auto rounded-xl border bg-surface">
-            <div className="stagger min-w-[760px]">
-              <div aria-hidden className={`grid ${COLS} gap-4 px-5 py-3 text-[0.85rem] font-medium text-quiet`}>
+            <div className="stagger md:min-w-[760px]">
+              <div aria-hidden className={`hidden ${COLS} gap-4 px-5 py-3 text-[0.85rem] font-medium text-quiet md:grid`}>
                 <span>{tl.colBuyer}</span><span>{tl.colInterest}</span><span>{tl.colBudget}</span><span>{tl.colSource}</span><span>{tl.colReceived}</span><span>{tl.colStatus}</span>
               </div>
               {leads.map((l) => {
                 const [key, cls] = pill(l.status);
                 return (
                   <Link key={l.id} href={href({ status, id: l.id })} scroll={false} aria-current={l.id === cur?.id ? "true" : undefined}
-                    className={`a-row grid ${COLS} min-h-16 items-center gap-4 border-t px-5 py-2.5`}>
-                    <span className="flex min-w-0 flex-col leading-snug"><span className="truncate font-semibold">{l.name ?? tl.anonymous}</span><span className="a-muted truncate text-[0.85rem]"><bdi dir="ltr">{l.email ?? l.phone ?? ""}</bdi></span></span>
-                    <span className="truncate text-[0.95rem] text-ink-2">{l.interest ?? l.message ?? "—"}</span>
-                    <span className="truncate text-[0.95rem] tabular-nums">{l.budget ?? "—"}</span>
+                    className={`a-row flex min-h-16 flex-wrap items-center gap-x-3 gap-y-1 border-t px-4 py-3 md:grid ${COLS} md:gap-4 md:px-5 md:py-2.5`}>
+                    <span className="flex w-full min-w-0 flex-col leading-snug md:w-auto"><span className="truncate font-semibold">{l.name ?? tl.anonymous}</span><span className="a-muted truncate text-[0.85rem]"><bdi dir="ltr">{l.email ?? l.phone ?? ""}</bdi></span></span>
+                    <span className="w-full truncate text-[0.95rem] text-ink-2 md:w-auto">{l.interest ?? l.message ?? "—"}</span>
+                    <span className="truncate text-[0.95rem] tabular-nums max-md:hidden">{l.budget ?? "—"}</span>
                     <span className="flex flex-wrap items-center gap-1.5 text-[0.9rem] text-ink-2">{l.source === "chat" ? tl.concierge : tl.form}{arabicPill(l)}</span>
                     <span className="a-muted text-[0.9rem]">{timeAgo(l.created_at, locale)}</span>
                     <span><span className={`a-pill ${cls}`}>{statusLabel(key)}</span></span>

@@ -21,7 +21,7 @@ export function PreviewFrame({ siteName, origin, token, pages, changes }: {
   // The admin template wraps every page in an animated (transformed) box, which would trap a
   // position:fixed overlay inside the main column. Render on <body> so it covers the whole screen.
   const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  useEffect(() => setMounted(true), []); // eslint-disable-line react-hooks/set-state-in-effect -- portal target exists only after mount
   if (!mounted) return null;
 
   return createPortal(

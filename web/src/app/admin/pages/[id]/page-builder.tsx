@@ -106,7 +106,7 @@ export function PageBuilder({ page, tenantId, siteUrl }: { page: Page; tenantId:
         <div className="flex flex-wrap items-center gap-2">
           <FormMessage state={state} />
           <TranslateButton collect={collect} apply={apply} />
-          <a href={`${siteUrl.replace(/\/$/, "")}/${slug}`} target="_blank" rel="noreferrer" className="a-btn a-btn-ghost">{tp.viewLive} <ExternalLink size={15} aria-hidden /></a>
+          <a href={`${siteUrl.replace(/\/$/, "")}/${slug}`} target="_blank" rel="noreferrer" className="a-btn a-btn-ghost">{tp.viewLive} <ExternalLink size={15} aria-hidden className="rtl:-scale-x-100" /></a>
           <button className="a-btn a-btn-primary" disabled={pending} onClick={save}>{pending ? t.ui.saving : tp.savePage}</button>
         </div>
       </div>

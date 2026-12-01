@@ -4,7 +4,7 @@ export function Backdrop({ src, fixed = false, className = "" }: { src?: string;
     <div aria-hidden className={`${fixed ? "fixed" : "absolute"} inset-0 -z-10 overflow-hidden bg-[var(--lounge-ink)] ${className}`}>
       {src && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={src} alt="" className="lounge-backdrop-img absolute inset-0 h-full w-full object-cover" />
+        <img src={src} alt="" fetchPriority="high" className="lounge-backdrop-img absolute inset-0 h-full w-full object-cover" />
       )}
       <div className="lounge-backdrop-tint absolute inset-0" />
     </div>
