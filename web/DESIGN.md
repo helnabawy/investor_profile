@@ -21,24 +21,26 @@ colors:
   sidebar-fg: "var(--background)"
   sidebar-mark: "color-mix(in srgb, var(--primary) 80%, var(--sidebar-fg))"
   platform-canvas: "#ffffff"
-  platform-sunken: "#f4f5f7"
+  platform-sunken: "#f5f1fd"
   platform-surface: "#ffffff"
-  platform-ink: "#0f1728"
-  platform-ink-2: "#3d4658"
-  platform-ink-3: "#4a5466"
-  platform-quiet: "#5a6475"
-  platform-line: "#dfe3ea"
-  platform-line-input: "#b4bcc9"
-  platform-brand: "#1e46b8"
-  platform-brand-hover: "#17368f"
-  platform-brand-soft: "#e6ecfb"
-  platform-inverse: "#0f1728"
-  platform-dark-canvas: "#0b1018"
-  platform-dark-surface: "#141b27"
-  platform-dark-ink: "#e8ecf3"
-  platform-dark-line: "#263041"
-  platform-dark-brand: "#3f66e3"
-  platform-dark-brand-ink: "#94adf8"
+  platform-ink: "#1c1233"
+  platform-ink-2: "#3f3558"
+  platform-ink-3: "#4c4264"
+  platform-quiet: "#5e5577"
+  platform-line: "#e3dcf1"
+  platform-line-input: "#b8acd0"
+  platform-brand: "#6a2bd1"
+  platform-brand-hover: "#5720b3"
+  platform-brand-soft: "#efe6fd"
+  platform-inverse: "#1f1042"
+  platform-feature: "#5a22b8"
+  platform-feature-deep: "#3a1689"
+  platform-dark-canvas: "#0f0b1a"
+  platform-dark-surface: "#1a142d"
+  platform-dark-ink: "#eee9f8"
+  platform-dark-line: "#2d2445"
+  platform-dark-brand: "#7c44e8"
+  platform-dark-brand-ink: "#c7acfb"
 typography:
   display:
     fontFamily: "var(--font-heading)"
@@ -221,7 +223,7 @@ components:
 
 Every tenant site is one advisor's private room, not a listings portal. In the Lounge layout the conversation is the homepage: a floating sidebar holds the room together, a blurred and theme-tinted photograph sets the light, and the advisor's face, name and composer sit in the middle of it. The visual system has no fixed palette. It is a set of **token roles** (background, foreground, card, muted, muted-foreground, border, primary, primary-foreground, accent, heading font, body font, radius) that each tenant fills, either from a named preset or by overriding single roles. Everything else is derived from those roles with `color-mix()`, so any preset lands coherently.
 
-Two layouts share the tokens. **Lounge** (default for new sites per PRODUCT.md) is the sidebar shell with a chat-first home, a numbered story About and a contact lounge. **Classic** is the incumbent top nav with long scrolling sections. The **platform** (landing page, sign-in and the admin dashboard) is a separate surface with its own blue-on-slate token system, in light and dark, that never reads tenant tokens.
+Two layouts share the tokens. **Lounge** (default for new sites per PRODUCT.md) is the sidebar shell with a chat-first home, a numbered story About and a contact lounge. **Classic** is the incumbent top nav with long scrolling sections. The **platform** (landing page, sign-in and the admin dashboard) is a separate surface carrying the ON ROAD brand identity (violet on lavender, deep-purple panels, the pen-nib wordmark), in light and dark, and never reads tenant tokens.
 
 The frontmatter values for the tenant roles are the **Luxury Gold** preset, which is also the fallback preset when a tenant has none. Rounded values are resolved against Luxury Gold's base radius (2px); in code they are offsets from the tenant's `--radius`.
 
@@ -273,22 +275,25 @@ The platform never reads tenant tokens and tenant sites never read platform toke
 
 | Role | Use | Light | Dark |
 |---|---|---|---|
-| canvas | page ground | #ffffff | #0b1018 |
-| sunken | alternate sections, admin ground | #f4f5f7 | #0e141d |
-| subtle | quiet fills, segmented controls | #fafbfc | #111824 |
-| surface | cards, inputs, bars, menus | #ffffff | #141b27 |
-| wash / wash-soft / hover | selected nav, row hover, control hover | #eef0f3 / #f7f8fa / #f4f5f7 | #1c2533 / #171f2c / #1a2230 |
-| ink → ink-2 → ink-3 → quiet → faint | headings → nav → body → secondary → hints and icons | #0f1728 → #3d4658 → #4a5466 → #5a6475 → #6a7385 | #e8ecf3 → #c3cad6 → #a7afbe → #959dad → #808a9a |
-| line-soft < line < line-strong < line-input < line-bold | hairlines → default → chips/tabs → fields → field hover | #eceff4 … #8a93a3 | #1c2432 … #5d6a82 |
-| brand | fills: primary buttons, active tab, focus rings | #1e46b8 | #3f66e3 |
-| brand-ink / brand-strong | link and accent text / text on brand-soft | #1e46b8 / #16348c | #94adf8 / #bccbfb |
-| brand-soft / brand-tint / brand-line | selected washes / faint washes / blue borders | #e6ecfb / #f1f5fe / #b9c8f2 | #1b2752 / #141d36 / #34498f |
-| inverse (+ inverse-line) | the navy panel: steps band, featured plan, avatars | #0f1728 | #18213a, edged #3a54a8 |
+| canvas | page ground | #ffffff | #0f0b1a |
+| sunken | alternate sections, admin ground (lavender) | #f5f1fd | #130e21 |
+| subtle | quiet fills, segmented controls | #faf8fe | #161126 |
+| surface | cards, inputs, bars, menus | #ffffff | #1a142d |
+| wash / wash-soft / hover | selected nav, row hover, control hover | #efe9fb / #f8f5fe / #f3eefc | #261e3e / #1f1834 / #231b39 |
+| ink → ink-2 → ink-3 → quiet → faint | headings → nav → body → secondary → hints and icons (aubergine, never slate) | #1c1233 → #3f3558 → #4c4264 → #5e5577 → #6f6689 | #eee9f8 → #cdc4e0 → #b3a9c9 → #a097b8 → #8a80a3 |
+| line-soft < line < line-strong < line-input < line-bold | hairlines → default → chips/tabs → fields → field hover | #efeaf8 … #8b80a6 | #221a36 … #6b5f8c |
+| brand | fills: primary buttons, active tab, focus rings | #6a2bd1 | #7c44e8 |
+| brand-ink / brand-strong | link and accent text / text on brand-soft | #6a2bd1 / #46178f | #c7acfb / #ded0fd |
+| brand-soft / brand-tint / brand-line | selected washes / faint washes / violet borders | #efe6fd / #f8f3ff / #d3c0f7 | #2c1b58 / #1e1539 / #4d358c |
+| inverse (+ inverse-line) | the deep-purple panel: steps band, featured plan, avatars | #1f1042 | #241549, edged #6b47cf |
+| on-inverse-2 / on-inverse-accent | secondary text and marks on the inverse panel (fixed) | #d8cdee / #c9b3f7 | same |
+| feature → feature-deep (+ -ink, -line, -glow, -soft, -strong) | the violet closing band, a vertical gradient with a lilac glow (fixed) | #5a22b8 → #3a1689 | same |
+| glow | the violet light pooled behind the hero product | rgb(140 90 240 / 0.22) | rgb(124 68 232 / 0.26) |
 | success / warning / danger | status text, each with -soft ground, -line border, -strong or -fill | greens, ambers, reds | lifted for 4.5:1 on dark |
 
 **Theme choice.** System by default (`prefers-color-scheme`); a stored choice (`localStorage` key `ep-theme`) sets `data-theme` on `<html>` before first paint, so there is no flash. The landing bar, the sign-in pages and the admin mobile bar carry a one-tap sun/moon button; the admin sidebar carries System / Light / Dark. Switching eases colours over 0.3s; loading never animates.
 
-**Stays fixed in both themes.** Anything that depicts a tenant's site (the landing hero mock and Lounge thumbnail, the template thumbnails, the "How buyers see it" project card, colour-preset swatches and the live theme preview) and the dark preview toolbar. The inverse panel's own content (light text on navy) is also fixed.
+**Stays fixed in both themes.** Anything that depicts a tenant's site (the landing hero mock and Lounge thumbnail, the template thumbnails, the "How buyers see it" project card, colour-preset swatches and the live theme preview) and the dark preview toolbar. The inverse panel's own content (light text on deep purple) is also fixed.
 
 ## Typography
 
@@ -378,6 +383,10 @@ Corners follow the tenant radius and step up by fixed offsets: controls at the b
 Assistant bubbles are 66% night ink glass with a hairline; user bubbles are solid accent with night-ink text; links in accent. The lobby-to-conversation transition shares `layoutId` between the lobby and bar avatar/title over 0.6s on the house easing. On every page load each room's photograph settles into focus (scale 1.16 to 1.06, blur 16px to 5px, brightness 0.38 to 0.62 over 1.6s on cubic-bezier(0.16, 1, 0.3, 1)); only the photograph moves, never the content. Story photographs sweep in from the right as they scroll into view (scroll-driven mask, desktop only, skipped where unsupported). All motion respects reduced-motion.
 
 ### Platform
+**Identity.** Taken from the ON ROAD social work: violet on lavender light, deep purple panels, a lilac glow, pill-shaped actions. The wordmark (`src/components/brand/logo.tsx`, `currentColor`) draws its A as a pen nib on a bezier path, and that pen path is the page's one motif: section seams are soft bezier crests (`PathEdge`) carrying a pen-tool anchor (square point, level handle, two round control dots) that draws in on scroll, and the hero's promise is underlined by a bezier stroke with a square anchor at each end. No other ornament. The wordmark wears brand-ink (violet in light, lavender in dark); the favicon is the white nib on a violet tile.
+**Type.** Marketing headings (`.platform` h1–h3 and `.p-display`) are League Spartan 700, a geometric face cut like the wordmark, tracked -0.02em; everything else is Geist. The admin and sign-in stay all Geist (Operate surfaces).
+**Actions.** Landing calls to action are full pills; admin controls keep the 8px radius.
+
 Geist; `.a-card` on surface with a line hairline at 12px radius and 24px padding; `.a-btn` 8px radius, 0.95rem/500, 44px tall, primary on brand, ghost on surface with a line-input border, danger on danger-soft; `.field` grids a 500-weight label, control and 0.82rem quiet hint; focus is a 2px brand outline. Every colour is a platform role, so each component works in light and dark without a variant.
 
 ## Do's and Don'ts

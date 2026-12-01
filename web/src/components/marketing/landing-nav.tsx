@@ -16,7 +16,7 @@ const LINK = "text-[0.95rem] font-medium text-ink-2 hover:text-ink";
 export function LandingNav({ demoUrl, signedIn = false }: { demoUrl: string; signedIn?: boolean }) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
-  const links: [string, string][] = [["#features", "What you get"], ["#how", "How it works"], ["#templates", "Templates"], ["#pricing", "Pricing"], [demoUrl, "Live demo"]];
+  const links: [string, string][] = [["#features", "What you get"], ["#how", "How it works"], ["#templates", "Templates"], ["#faq", "Questions"], [demoUrl, "Live demo"]];
 
   // Close on Escape, and when the window grows past the breakpoint with the menu open.
   useEffect(() => {

@@ -7,10 +7,10 @@ import { env, subdomainUrl } from "@/lib/env";
 import { TemplateCarousel } from "@/components/marketing/template-carousel";
 import { TEMPLATES } from "@/lib/templates";
 import { PLANS as LIMITS } from "@/lib/plans";
-import { platformFont } from "@/lib/fonts";
+import { platformDisplayFont, platformFont } from "@/lib/fonts";
 import { RevealOnScroll } from "@/components/motion/reveal";
 import { Skyline } from "@/components/marketing/skyline";
-import { RoofEdge, TailEdge } from "@/components/marketing/roof-edge";
+import { PathEdge } from "@/components/marketing/roof-edge";
 import { LandingNav } from "@/components/marketing/landing-nav";
 import { supabaseServer } from "@/lib/supabase/server";
 
@@ -49,6 +49,9 @@ const FAQ: [string, string][] = [
   ["What happens if I stop paying?", "Your site moves to the Free plan limits. Your content and leads are kept, and nothing is deleted unless you ask us to."],
 ];
 
+// Pricing is hidden until the plans and prices are final. Flip to true to show the plans above the FAQ again.
+const SHOW_PRICING = false;
+
 const TEAM_ASK = contactSalesHref("Hi OnRoad, I'd like to talk about the Team plan for my brokerage.", "Team plan");
 const perDay = (n: number) => `${n.toLocaleString("en")} concierge messages a day`;
 const PLANS = [
@@ -64,7 +67,7 @@ const PLANS = [
 const IMG = (id: string, w = 1400) => `https://images.unsplash.com/photo-${id}?w=${w}&q=70`;
 const FRAME = "overflow-hidden rounded-xl border border-line bg-surface";
 const LEAD = "m-0 text-[1.05rem] text-ink-3";
-const H2 = "text-balance text-[clamp(1.9rem,3.2vw,2.75rem)] font-semibold leading-[1.1] tracking-[-0.025em]";
+const H2 = "text-balance text-[clamp(1.9rem,3.2vw,2.75rem)] leading-[1.08] tracking-[-0.02em]";
 
 const D = (s: number) => ({ "--d": `${s}s` }) as React.CSSProperties;
 
@@ -96,30 +99,32 @@ export default async function Landing() {
   const signedIn = !!(await (await supabaseServer()).auth.getUser()).data.user;
   const demo = subdomainUrl("demo");
   return (
-    <div className={`platform ${platformFont.variable} min-h-screen bg-canvas`}>
+    <div className={`platform ${platformFont.variable} ${platformDisplayFont.variable} min-h-screen bg-canvas`}>
       <RevealOnScroll />
       <LandingNav demoUrl={demo} signedIn={signedIn} />
-      {/* The app bar's bottom edge is the logo's roof, hanging into the hero and drawn in on load. */}
-      <RoofEdge invert color="var(--c-surface)" ground="var(--c-sunken)" line="var(--c-line)" dots="var(--c-brand)" className="app-roof" />
+      {/* The app bar's bottom edge is the logo's pen path, hanging into the hero and drawn in on load. */}
+      <PathEdge invert color="var(--c-surface)" ground="var(--c-sunken)" line="var(--c-brand-line)" anchor="var(--c-brand)" />
 
       {/* Hero: the claim and the action on the left, the product doing it on the right. */}
       <section className="relative overflow-hidden bg-[linear-gradient(to_bottom,var(--c-sunken)_0%,var(--c-sunken)_62%,var(--c-canvas)_100%)]">
+        {/* The identity's violet light, pooled behind the product. */}
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(48%_62%_at_76%_38%,var(--c-glow),transparent_72%)]" />
         <Skyline />
         {/* The skyline stands on the bottom edge of the hero. */}
         <div data-skyline-base aria-hidden className="absolute inset-x-0 bottom-14 h-0" />
         <div className="relative mx-auto flex max-w-[1240px] flex-wrap items-center gap-x-14 gap-y-12 px-6 pb-16 pt-4 md:pb-20 md:pt-8">
           {/* Left: the claim and the action. */}
           <div data-skyline-avoid className="flex min-w-0 flex-[1_1_440px] flex-col gap-7">
-            <h1 data-skyline-avoid className="max-w-[15ch] text-balance text-[clamp(2.4rem,4.6vw,4.1rem)] font-semibold leading-[1.02] tracking-[-0.035em]">
+            <h1 data-skyline-avoid className="max-w-[15ch] text-balance text-[clamp(2.4rem,4.6vw,4.1rem)] leading-[1.02] tracking-[-0.025em]">
               <HeadlineWords from={0} text="A professional property website with an" />{" "}
               <span className="text-brand-ink"><HeadlineWords from={6} text="AI concierge," /></span>{" "}
-              <span className="h-mark"><HeadlineWords from={8} text="live in minutes." /></span>
+              <span className="h-pen"><HeadlineWords from={8} text="live in minutes." /><svg aria-hidden className="h-pen-path" viewBox="0 0 100 12" preserveAspectRatio="none"><path d="M0 6.5C32 2 64 11 100 4.5" vectorEffect="non-scaling-stroke" /></svg><i aria-hidden className="h-pen-a" /><i aria-hidden className="h-pen-a" /></span>
             </h1>
             <div style={D(0.2)} className="p-in flex flex-col gap-5">
               <p className="max-w-[46ch] text-[1.15rem] text-ink-2">Show your portfolio clearly, answer buyers instantly, and turn every conversation into a lead. No web team needed.</p>
               <div className="flex flex-wrap gap-2.5">
-                <Link href="/signup" className="a-btn a-btn-primary !min-h-[52px] !px-6 !text-[1.05rem]">Start free <ArrowRight size={18} aria-hidden /></Link>
-                <a href={demo} className="a-btn a-btn-ghost !min-h-[52px] !px-6 !text-[1.05rem]">See a live demo</a>
+                <Link href="/signup" className="a-btn a-btn-primary !min-h-[52px] !rounded-full !px-7 !text-[1.05rem]">Start free <ArrowRight size={18} aria-hidden /></Link>
+                <a href={demo} className="a-btn a-btn-ghost !min-h-[52px] !rounded-full !px-7 !text-[1.05rem]">See a live demo</a>
               </div>
               <p className="text-[0.95rem] text-ink-3">Set up in three steps. Your own subdomain or custom domain.</p>
             </div>
@@ -127,7 +132,7 @@ export default async function Landing() {
 
           {/* Right: the product doing it — an agent's site, the concierge answering, the lead that results. */}
           <div className="flex min-w-0 flex-[1.15_1_480px] flex-col">
-            <div style={D(0.35)} className={`p-in ${FRAME} shadow-[0_30px_60px_-36px_rgb(15_23_40/0.55)]`}>
+            <div style={D(0.35)} className={`p-in ${FRAME} shadow-[0_30px_60px_-36px_rgb(var(--c-shadow-rgb)/0.55)]`}>
               <div className="flex items-center gap-2.5 border-b border-line bg-subtle px-3.5 py-2.5">
                 <span aria-hidden className="flex gap-[5px]">{[0, 1, 2].map((i) => <span key={i} className="h-[9px] w-[9px] rounded-full bg-line-strong" />)}</span>
                 <span className="flex-1 truncate rounded-md bg-wash px-3 py-0.5 text-[0.8rem] text-ink-2">aurelia.{env.rootDomain}</span>
@@ -146,7 +151,7 @@ export default async function Landing() {
               </div>
             </div>
             <div aria-hidden className="relative z-[1] -mt-20 flex flex-wrap items-start gap-4 px-4 md:px-6">
-              <div style={D(0.55)} className={`p-pop ${FRAME} flex min-w-0 flex-[1.2_1_250px] flex-col gap-2.5 px-4 py-4 shadow-[0_24px_48px_-28px_rgb(15_23_40/0.5)]`}>
+              <div style={D(0.55)} className={`p-pop ${FRAME} flex min-w-0 flex-[1.2_1_250px] flex-col gap-2.5 px-4 py-4 shadow-[0_24px_48px_-28px_rgb(var(--c-shadow-rgb)/0.5)]`}>
                 <p className="text-[0.82rem] font-medium text-quiet">Aurelia Concierge</p>
                 <Bubble who="buyer" className="p-pop" style={D(0.8)}>What can I buy for AED 1.5M with a payment plan?</Bubble>
                 <div className="grid">
@@ -154,7 +159,7 @@ export default async function Landing() {
                   <Bubble who="bot" className="p-pop col-start-1 row-start-1" style={D(1.95)}>Marina Vista Residences starts from AED 1.45M on a 60/40 plan. Shall I connect you with the advisor?</Bubble>
                 </div>
               </div>
-              <div style={D(2.55)} className={`p-lead ${FRAME} mt-10 flex min-w-0 flex-[1_1_220px] flex-col gap-2 border-brand-line px-4 py-4 shadow-[0_24px_48px_-28px_rgb(30_70_184/0.55)]`}>
+              <div style={D(2.55)} className={`p-lead ${FRAME} mt-10 flex min-w-0 flex-[1_1_220px] flex-col gap-2 border-brand-line px-4 py-4 shadow-[0_24px_48px_-28px_rgb(var(--c-brand-rgb)/0.55)]`}>
                 <div className="flex items-center justify-between gap-3"><span className="font-semibold">New lead</span><span className="a-pill a-pill-blue">Concierge</span></div>
                 <p className="text-[0.95rem] text-ink-2">2-bedroom in Dubai Marina · Budget AED 1.5M · full conversation attached</p>
                 <span className="self-start rounded-lg bg-brand px-3.5 py-2 text-sm font-medium text-white">Reply on WhatsApp</span>
@@ -181,7 +186,7 @@ export default async function Landing() {
                 </div>
               ))}
             </div>
-            <div className="flex flex-col gap-1.5"><h3 className="text-[1.2rem] font-semibold tracking-[-0.01em]">Your portfolio site</h3><p className={LEAD}>Projects with prices, payment plans and yields on every card. Pick a template, then add your name, colours and domain.</p></div>
+            <div className="flex flex-col gap-1.5"><h3 className="text-[1.25rem] tracking-[-0.01em]">Your portfolio site</h3><p className={LEAD}>Projects with prices, payment plans and yields on every card. Pick a template, then add your name, colours and domain.</p></div>
           </div>
           <div data-reveal style={D(0.1)} className="flex min-w-0 flex-[1_1_300px] flex-col gap-5">
             <div aria-hidden className={`p-lift ${FRAME} flex h-[232px] flex-col justify-center gap-2.5 bg-subtle p-5`}>
@@ -189,7 +194,7 @@ export default async function Landing() {
               <p className="max-w-[92%] self-start rounded-[4px_12px_12px_12px] border border-line bg-surface px-3.5 py-2.5 text-[0.95rem]">Yes, from AED 1.15M in Downtown.</p>
               <p className="mt-1 text-[0.82rem] text-quiet">Answered from your projects</p>
             </div>
-            <div className="flex flex-col gap-1.5"><h3 className="text-[1.2rem] font-semibold tracking-[-0.01em]">A buyer asks the concierge</h3><p className={LEAD}>It answers day and night, only from your own projects, FAQs and notes. It never invents listings.</p></div>
+            <div className="flex flex-col gap-1.5"><h3 className="text-[1.25rem] tracking-[-0.01em]">A buyer asks the concierge</h3><p className={LEAD}>It answers day and night, only from your own projects, FAQs and notes. It never invents listings.</p></div>
           </div>
           <div data-reveal style={D(0.2)} className="flex min-w-0 flex-[1_1_300px] flex-col gap-5">
             <div aria-hidden className={`p-lift ${FRAME} flex h-[232px] flex-col`}>
@@ -197,27 +202,27 @@ export default async function Landing() {
               <div className="flex flex-col gap-0.5 bg-brand-tint px-4 py-3.5 shadow-[inset_3px_0_0_var(--c-brand)]"><span className="flex items-center justify-between gap-3"><span className="font-semibold">New enquiry</span><span className="a-pill a-pill-blue">New</span></span><span className="text-sm text-ink-2">Downtown · Budget AED 1.5M</span></div>
               <div className="flex flex-col gap-0.5 border-t border-line px-4 py-3.5"><span className="flex items-center justify-between gap-3"><span className="font-semibold">Earlier enquiry</span><span className="a-pill a-pill-amber">Contacted</span></span><span className="text-sm text-ink-2">Dubai Marina · Budget AED 2.5M</span></div>
             </div>
-            <div className="flex flex-col gap-1.5"><h3 className="text-[1.2rem] font-semibold tracking-[-0.01em]">The lead lands in your inbox</h3><p className={LEAD}>Every form and chat enquiry arrives with the buyer&apos;s interest, budget and the full conversation.</p></div>
+            <div className="flex flex-col gap-1.5"><h3 className="text-[1.25rem] tracking-[-0.01em]">The lead lands in your inbox</h3><p className={LEAD}>Every form and chat enquiry arrives with the buyer&apos;s interest, budget and the full conversation.</p></div>
           </div>
         </div>
       </section>
 
-      <RoofEdge color="var(--c-inverse)" line="var(--c-brand)" dots="var(--c-brand-dot)" />
+      <PathEdge color="var(--c-inverse)" line="var(--c-brand)" anchor="var(--c-brand)" />
       <section id="how" className="scroll-mt-4 bg-inverse text-white">
         <div className="mx-auto flex max-w-[1240px] flex-wrap gap-x-20 gap-y-12 px-6 py-24 md:py-28">
           <h2 data-reveal className={`${H2} min-w-0 max-w-[10ch] flex-[1_1_280px]`}>Live in three steps</h2>
           <ol className="flex min-w-0 flex-[2_1_480px] flex-col">
             {STEPS.map(([title, body], i) => (
               <li key={title} data-reveal style={D(0.08 + i * 0.12)} className="flex flex-wrap gap-x-8 gap-y-1.5 border-t border-white/20 py-6 last:border-b">
-                <span className="flex flex-[0_0_88px] items-center gap-2.5 self-start pt-1 text-[0.95rem] font-medium text-[#a9b8e8]"><span aria-hidden className="step-dot" />Step {i + 1}</span>
-                <span className="flex min-w-0 flex-[1_1_320px] flex-col gap-1"><span className="text-[1.35rem] font-semibold tracking-[-0.015em]">{title}</span><span className="max-w-[56ch] text-[#c9cfdd]">{body}</span></span>
+                <span className="flex flex-[0_0_88px] items-center gap-2.5 self-start pt-1 text-[0.95rem] font-medium text-[var(--c-on-inverse-accent)]"><span aria-hidden className="step-dot" />Step {i + 1}</span>
+                <span className="flex min-w-0 flex-[1_1_320px] flex-col gap-1"><span className="text-[1.35rem] font-semibold tracking-[-0.015em]">{title}</span><span className="max-w-[56ch] text-[var(--c-on-inverse-2)]">{body}</span></span>
               </li>
             ))}
           </ol>
         </div>
       </section>
 
-      <TailEdge color="var(--c-inverse)" />
+      <PathEdge invert color="var(--c-inverse)" ground="var(--c-canvas)" />
       <section id="templates" className="flex scroll-mt-4 flex-col gap-9 overflow-hidden pb-14 pt-14 md:pb-16 md:pt-16">
         <div data-reveal className="mx-auto flex w-full max-w-[1240px] flex-col gap-3.5 px-6">
           <h2 className={H2}>Start from a template</h2>
@@ -228,33 +233,35 @@ export default async function Landing() {
         </div>
       </section>
 
-      <RoofEdge color="var(--c-sunken)" line="var(--c-line)" />
+      <PathEdge color="var(--c-sunken)" line="var(--c-brand-line)" anchor="var(--c-brand)" />
       <section id="pricing" className="scroll-mt-4 bg-sunken">
         <div className="mx-auto flex max-w-[1240px] flex-col gap-11 px-6 pb-14 pt-16 md:pb-16 md:pt-20">
+          {SHOW_PRICING && <>
           <div data-reveal className="flex flex-col gap-3.5">
             <h2 className={H2}>Simple pricing</h2>
             <p className={LEAD}>Start free on our address. Move to your own domain when you are ready.</p>
           </div>
           <div className="flex flex-wrap items-stretch gap-5">
             {PLANS.map((p, i) => (
-              <div key={p.name} data-reveal style={D(i * 0.1)} className={`p-lift flex min-w-0 flex-[1_1_300px] flex-col gap-5 rounded-[14px] border p-7 ${p.highlight ? "border-inverse-line bg-inverse text-white shadow-[0_28px_56px_-32px_rgb(15_23_40/0.7)]" : "border-line bg-surface"}`}>
+              <div key={p.name} data-reveal style={D(i * 0.1)} className={`p-lift flex min-w-0 flex-[1_1_300px] flex-col gap-5 rounded-[14px] border p-7 ${p.highlight ? "border-inverse-line bg-[linear-gradient(160deg,var(--c-inverse)_40%,var(--c-inverse-deep))] text-white shadow-[0_28px_56px_-32px_rgb(var(--c-shadow-rgb)/0.7)]" : "border-line bg-surface"}`}>
                 <div>
-                  <h3 className="text-[1.2rem] font-semibold">{p.name}</h3>
-                  <p className={`text-[0.95rem] ${p.highlight ? "text-[#c9cfdd]" : "text-ink-3"}`}>{p.desc}</p>
+                  <h3 className="text-[1.25rem]">{p.name}</h3>
+                  <p className={`text-[0.95rem] ${p.highlight ? "text-[var(--c-on-inverse-2)]" : "text-ink-3"}`}>{p.desc}</p>
                 </div>
-                <p className="text-[2.35rem] font-semibold leading-none tracking-[-0.03em]">{p.price}{p.per && <span className={`text-[1.05rem] font-normal tracking-normal ${p.highlight ? "text-[#c9cfdd]" : "text-ink-3"}`}>{p.per}</span>}</p>
+                <p className="p-display text-[2.35rem] leading-none tracking-[-0.02em]">{p.price}{p.per && <span className={`text-[1.05rem] font-normal tracking-normal ${p.highlight ? "text-[var(--c-on-inverse-2)]" : "text-ink-3"}`}>{p.per}</span>}</p>
                 <ul className="flex flex-col gap-2.5">
-                  {p.items.map((i) => <li key={i} className="flex items-start gap-2.5 text-[0.97rem]"><Check size={18} strokeWidth={2.2} className={`mt-0.5 shrink-0 ${p.highlight ? "text-[#a9b8e8]" : "text-brand-ink"}`} aria-hidden />{i}</li>)}
+                  {p.items.map((i) => <li key={i} className="flex items-start gap-2.5 text-[0.97rem]"><Check size={18} strokeWidth={2.2} className={`mt-0.5 shrink-0 ${p.highlight ? "text-[var(--c-on-inverse-accent)]" : "text-brand-ink"}`} aria-hidden />{i}</li>)}
                 </ul>
                 {p.href.startsWith("/")
-                  ? <Link href={p.href} className={`a-btn mt-auto !min-h-[50px] !text-base ${p.highlight ? "bg-white text-[#0f1728] hover:bg-[#e6ecfb]" : "a-btn-ghost"}`}>{p.cta}</Link>
-                  : <a href={p.href} target="_blank" rel="noreferrer" className="a-btn a-btn-ghost mt-auto !min-h-[50px] !text-base">{p.cta}</a>}
+                  ? <Link href={p.href} className={`a-btn mt-auto !min-h-[50px] !rounded-full !text-base ${p.highlight ? "bg-white text-inverse hover:bg-[var(--c-feature-soft)]" : "a-btn-ghost"}`}>{p.cta}</Link>
+                  : <a href={p.href} target="_blank" rel="noreferrer" className="a-btn a-btn-ghost mt-auto !min-h-[50px] !rounded-full !text-base">{p.cta}</a>}
               </div>
             ))}
           </div>
+          </>}
 
-          <div id="faq" className="flex scroll-mt-4 flex-col gap-6 pt-6">
-            <h2 data-reveal className="text-[clamp(1.6rem,2.6vw,2.1rem)] font-semibold tracking-[-0.02em]">Questions agents ask</h2>
+          <div id="faq" className={`flex scroll-mt-4 flex-col gap-6 ${SHOW_PRICING ? "pt-6" : ""}`}>
+            <h2 data-reveal className="text-[clamp(1.6rem,2.6vw,2.1rem)] tracking-[-0.015em]">Questions agents ask</h2>
             <div data-reveal className="divide-y divide-line overflow-hidden rounded-[14px] border border-line bg-surface">
               {FAQ.map(([q, a]) => (
                 <details key={q} className="faq-item group">
@@ -275,14 +282,15 @@ export default async function Landing() {
         </div>
       </section>
 
-      <RoofEdge invert color="var(--c-sunken)" ground="var(--c-brand)" line="#9fb1e6" dots="var(--c-brand)" />
-      <section className="bg-brand text-white">
-        <div className="mx-auto flex max-w-[1240px] flex-wrap items-end justify-between gap-x-16 gap-y-8 px-6 py-20 md:py-24">
+      <PathEdge invert color="var(--c-sunken)" ground="var(--c-feature)" line="var(--c-feature-line)" anchor="var(--c-on-brand)" />
+      <section className="relative overflow-hidden bg-[linear-gradient(180deg,var(--c-feature)_0%,var(--c-feature-deep)_100%)] text-white">
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(40%_80%_at_88%_100%,var(--c-feature-glow),transparent_70%)]" />
+        <div className="relative mx-auto flex max-w-[1240px] flex-wrap items-end justify-between gap-x-16 gap-y-8 px-6 py-20 md:py-24">
           <div data-reveal className="flex min-w-0 flex-[1_1_420px] flex-col gap-3.5">
-            <h2 className="max-w-[16ch] text-balance text-[clamp(2.1rem,4.4vw,3.75rem)] font-semibold leading-[1.04] tracking-[-0.03em]">Ready to put your portfolio online?</h2>
-            <p className="text-[1.15rem] text-[#e1e7f8]">Create your site now and add your first project today.</p>
+            <h2 className="max-w-[16ch] text-balance text-[clamp(2.1rem,4.4vw,3.75rem)] leading-[1.04] tracking-[-0.025em]">Ready to put your portfolio online?</h2>
+            <p className="text-[1.15rem] text-[var(--c-feature-ink)]">Create your site now and add your first project today.</p>
           </div>
-          <Link href="/signup" className="a-btn !min-h-14 bg-surface !px-7 !text-[1.05rem] !font-semibold text-brand-strong hover:bg-brand-soft">Create your site <ArrowRight size={18} aria-hidden /></Link>
+          <Link href="/signup" className="a-btn !min-h-14 !rounded-full bg-white !px-7 !text-[1.05rem] !font-semibold text-[var(--c-feature-strong)] hover:bg-[var(--c-feature-soft)]">Create your site <ArrowRight size={18} aria-hidden /></Link>
         </div>
       </section>
 

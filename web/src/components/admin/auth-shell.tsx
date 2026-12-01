@@ -35,14 +35,14 @@ export async function AuthShell({ title, subtitle, children, aside }: { title: s
         <aside className="relative hidden flex-[1.15_1_420px] flex-col justify-end overflow-hidden bg-inverse text-white lg:flex">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={SKYLINE} alt="" className="absolute inset-0 h-full w-full object-cover" />
-          <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,rgb(15_23_40/0.15)_0%,rgb(15_23_40/0.45)_45%,rgb(15_23_40/0.94)_100%)]" />
+          <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,rgb(31_16_66/0.2)_0%,rgb(31_16_66/0.5)_45%,rgb(31_16_66/0.95)_100%)]" />
           <div className="relative flex flex-col gap-6 px-[clamp(24px,5vw,64px)] pb-14 pt-12">
             <div aria-hidden className="flex max-w-[420px] flex-col gap-2 self-start">
               <p className="max-w-[88%] self-end rounded-[12px_4px_12px_12px] bg-brand px-3.5 py-2.5 text-[0.95rem] rtl:rounded-[4px_12px_12px_12px]">{a.sampleQuestion}</p>
               <p className="max-w-[92%] self-start rounded-[4px_12px_12px_12px] bg-surface px-3.5 py-2.5 text-[0.95rem] text-ink rtl:rounded-[12px_4px_12px_12px]">{a.sampleAnswer}</p>
             </div>
             <p className="max-w-[18ch] text-balance text-[clamp(1.8rem,3.2vw,2.75rem)] font-semibold leading-[1.08] tracking-[-0.025em]">{a.pitch}</p>
-            <p className="max-w-[46ch] text-[1.05rem] text-[#d7dbe3]">{a.pitchSub}</p>
+            <p className="max-w-[46ch] text-[1.05rem] text-[var(--c-on-inverse-2)]">{a.pitchSub}</p>
           </div>
         </aside>
       </div>

@@ -86,58 +86,64 @@
    Text:    ink (headings) > ink-2 (nav, strong body) > ink-3 (body) > quiet (secondary) > faint (hints, icons)
    Lines:   line-soft < line (default hairline) < line-strong (chips, tabs) < line-input (fields) < line-bold (hover)
    Brand:   brand (fills) · brand-ink (text, links) · brand-strong (text on brand-soft) · brand-soft / brand-tint (washes) · brand-line
-   Inverse: the navy panel; stays dark in both themes (raised a step in dark), its content is fixed light-on-navy.
-   Status:  success / warning / danger, each with -soft ground, -line border and a -strong or -fill step. */
+   Inverse: the deep-purple panel; stays dark in both themes (raised a step in dark), its content is fixed light-on-purple.
+   Status:  success / warning / danger, each with -soft ground, -line border and a -strong or -fill step.
+   Identity: ON ROAD violet on lavender, from the brand's social work. Ink is a deep aubergine, never slate;
+   every neutral carries a little of the violet so the page reads as one hue family. */
 :root {
-  --c-canvas: #ffffff; --c-sunken: #f4f5f7; --c-subtle: #fafbfc; --c-surface: #ffffff;
-  --c-wash: #eef0f3; --c-wash-soft: #f7f8fa; --c-hover: #f4f5f7;
-  --c-ink: #0f1728; --c-ink-2: #3d4658; --c-ink-3: #4a5466; --c-quiet: #5a6475; --c-faint: #6a7385;
-  --c-line-soft: #eceff4; --c-line: #dfe3ea; --c-line-strong: #c9cfda; --c-line-input: #b4bcc9; --c-line-bold: #8a93a3;
-  --c-brand: #1e46b8; --c-brand-hover: #17368f; --c-brand-ink: #1e46b8; --c-brand-strong: #16348c;
-  --c-brand-soft: #e6ecfb; --c-brand-tint: #f1f5fe; --c-brand-line: #b9c8f2; --c-brand-dot: #8ea2ea; --c-on-brand: #ffffff;
-  --c-inverse: #0f1728; --c-inverse-hover: #1e293b; --c-inverse-line: #0f1728;
+  --c-canvas: #ffffff; --c-sunken: #f5f1fd; --c-subtle: #faf8fe; --c-surface: #ffffff;
+  --c-wash: #efe9fb; --c-wash-soft: #f8f5fe; --c-hover: #f3eefc;
+  --c-ink: #1c1233; --c-ink-2: #3f3558; --c-ink-3: #4c4264; --c-quiet: #5e5577; --c-faint: #6f6689;
+  --c-line-soft: #efeaf8; --c-line: #e3dcf1; --c-line-strong: #cfc5e4; --c-line-input: #b8acd0; --c-line-bold: #8b80a6;
+  --c-brand: #6a2bd1; --c-brand-hover: #5720b3; --c-brand-ink: #6a2bd1; --c-brand-strong: #46178f;
+  --c-brand-soft: #efe6fd; --c-brand-tint: #f8f3ff; --c-brand-line: #d3c0f7; --c-brand-dot: #a886ec; --c-on-brand: #ffffff;
+  --c-inverse: #1f1042; --c-inverse-hover: #2b1859; --c-inverse-line: #1f1042;
   --c-success: #136c3f; --c-success-strong: #0f3d25; --c-success-fill: #1a7f4b; --c-success-soft: #eef8f2; --c-success-line: #b7e0c6;
   --c-warning: #6b4200; --c-warning-strong: #4d3000; --c-warning-fill: #b26a00; --c-warning-soft: #fdf8ea; --c-warning-line: #ebcb85;
   --c-danger: #b42318; --c-danger-soft: #fef3f2; --c-danger-line: #f3b8b2;
   /* rgb triplets for shadows, glows and the hero skyline */
-  --c-brand-rgb: 30 70 184; --c-shadow-rgb: 15 23 40; --c-sky-ink: rgb(15 23 40 / 0.2);
+  --c-brand-rgb: 106 43 209; --c-shadow-rgb: 36 16 82; --c-sky-ink: rgb(48 20 110 / 0.18); --c-glow: rgb(140 90 240 / 0.22);
+  /* Fixed in both themes: text on the inverse panel, and the violet feature band (closing call to action). */
+  --c-on-inverse-2: #d8cdee; --c-on-inverse-accent: #c9b3f7; --c-inverse-deep: #3b1d86;
+  --c-feature: #5a22b8; --c-feature-deep: #3a1689; --c-feature-ink: #ebe2fd; --c-feature-line: #b99cf0;
+  --c-feature-glow: rgb(190 150 255 / 0.35); --c-feature-soft: #efe6fd; --c-feature-strong: #46178f;
 }
-/* Dark: a blue-black night office. Grounds step up in lightness as they come forward; brand fills
-   lighten enough to keep white labels at 5:1, brand text lightens further for links on dark ground. */
+/* Dark: a violet night. Grounds step up in lightness as they come forward; brand fills lighten
+   enough to keep white labels above 4.5:1, brand text lightens further for links on dark ground. */
 :root[data-theme="dark"] :is(.platform, .admin) {
   color-scheme: dark;
-  --c-canvas: #0b1018; --c-sunken: #0e141d; --c-subtle: #111824; --c-surface: #141b27;
-  --c-wash: #1c2533; --c-wash-soft: #171f2c; --c-hover: #1a2230;
-  --c-ink: #e8ecf3; --c-ink-2: #c3cad6; --c-ink-3: #a7afbe; --c-quiet: #959dad; --c-faint: #808a9a;
-  --c-line-soft: #1c2432; --c-line: #263041; --c-line-strong: #344055; --c-line-input: #3d4a62; --c-line-bold: #5d6a82;
-  --c-brand: #3f66e3; --c-brand-hover: #5a7cec; --c-brand-ink: #94adf8; --c-brand-strong: #bccbfb;
-  --c-brand-soft: #1b2752; --c-brand-tint: #141d36; --c-brand-line: #34498f; --c-brand-dot: #6f8ef0; --c-on-brand: #ffffff;
-  --c-inverse: #18213a; --c-inverse-hover: #212c48; --c-inverse-line: #3a54a8;
+  --c-canvas: #0f0b1a; --c-sunken: #130e21; --c-subtle: #161126; --c-surface: #1a142d;
+  --c-wash: #261e3e; --c-wash-soft: #1f1834; --c-hover: #231b39;
+  --c-ink: #eee9f8; --c-ink-2: #cdc4e0; --c-ink-3: #b3a9c9; --c-quiet: #a097b8; --c-faint: #8a80a3;
+  --c-line-soft: #221a36; --c-line: #2d2445; --c-line-strong: #3b3157; --c-line-input: #483d69; --c-line-bold: #6b5f8c;
+  --c-brand: #7c44e8; --c-brand-hover: #8e5cf0; --c-brand-ink: #c7acfb; --c-brand-strong: #ded0fd;
+  --c-brand-soft: #2c1b58; --c-brand-tint: #1e1539; --c-brand-line: #4d358c; --c-brand-dot: #a27ff3; --c-on-brand: #ffffff;
+  --c-inverse: #241549; --c-inverse-hover: #2f1d5d; --c-inverse-line: #6b47cf;
   --c-success: #6fd3a0; --c-success-strong: #a8e9c6; --c-success-fill: #2f9e66; --c-success-soft: #0f2a1d; --c-success-line: #21523a;
   --c-warning: #f0c36d; --c-warning-strong: #f8dda4; --c-warning-fill: #d48d1f; --c-warning-soft: #2a2010; --c-warning-line: #5c4618;
   --c-danger: #f58b80; --c-danger-soft: #2d1515; --c-danger-line: #6e2b26;
-  --c-brand-rgb: 111 142 240; --c-shadow-rgb: 0 0 0; --c-sky-ink: rgb(200 212 240 / 0.13);
+  --c-brand-rgb: 162 127 243; --c-shadow-rgb: 0 0 0; --c-sky-ink: rgb(222 208 253 / 0.13); --c-glow: rgb(124 68 232 / 0.26);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) :is(.platform, .admin) {
     color-scheme: dark;
-    --c-canvas: #0b1018; --c-sunken: #0e141d; --c-subtle: #111824; --c-surface: #141b27;
-    --c-wash: #1c2533; --c-wash-soft: #171f2c; --c-hover: #1a2230;
-    --c-ink: #e8ecf3; --c-ink-2: #c3cad6; --c-ink-3: #a7afbe; --c-quiet: #959dad; --c-faint: #808a9a;
-    --c-line-soft: #1c2432; --c-line: #263041; --c-line-strong: #344055; --c-line-input: #3d4a62; --c-line-bold: #5d6a82;
-    --c-brand: #3f66e3; --c-brand-hover: #5a7cec; --c-brand-ink: #94adf8; --c-brand-strong: #bccbfb;
-    --c-brand-soft: #1b2752; --c-brand-tint: #141d36; --c-brand-line: #34498f; --c-brand-dot: #6f8ef0; --c-on-brand: #ffffff;
-    --c-inverse: #18213a; --c-inverse-hover: #212c48; --c-inverse-line: #3a54a8;
+    --c-canvas: #0f0b1a; --c-sunken: #130e21; --c-subtle: #161126; --c-surface: #1a142d;
+    --c-wash: #261e3e; --c-wash-soft: #1f1834; --c-hover: #231b39;
+    --c-ink: #eee9f8; --c-ink-2: #cdc4e0; --c-ink-3: #b3a9c9; --c-quiet: #a097b8; --c-faint: #8a80a3;
+    --c-line-soft: #221a36; --c-line: #2d2445; --c-line-strong: #3b3157; --c-line-input: #483d69; --c-line-bold: #6b5f8c;
+    --c-brand: #7c44e8; --c-brand-hover: #8e5cf0; --c-brand-ink: #c7acfb; --c-brand-strong: #ded0fd;
+    --c-brand-soft: #2c1b58; --c-brand-tint: #1e1539; --c-brand-line: #4d358c; --c-brand-dot: #a27ff3; --c-on-brand: #ffffff;
+    --c-inverse: #241549; --c-inverse-hover: #2f1d5d; --c-inverse-line: #6b47cf;
     --c-success: #6fd3a0; --c-success-strong: #a8e9c6; --c-success-fill: #2f9e66; --c-success-soft: #0f2a1d; --c-success-line: #21523a;
     --c-warning: #f0c36d; --c-warning-strong: #f8dda4; --c-warning-fill: #d48d1f; --c-warning-soft: #2a2010; --c-warning-line: #5c4618;
     --c-danger: #f58b80; --c-danger-soft: #2d1515; --c-danger-line: #6e2b26;
-    --c-brand-rgb: 111 142 240; --c-shadow-rgb: 0 0 0; --c-sky-ink: rgb(200 212 240 / 0.13);
+    --c-brand-rgb: 162 127 243; --c-shadow-rgb: 0 0 0; --c-sky-ink: rgb(222 208 253 / 0.13); --c-glow: rgb(124 68 232 / 0.26);
 }
 }
 /* The page behind platform surfaces (overscroll, short pages) matches their ground. */
 body:has(> :is(.platform, .admin)) { background: var(--c-canvas); }
-:root[data-theme="dark"] body:has(> :is(.platform, .admin)) { background: #0b1018; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body:has(> :is(.platform, .admin)) { background: #0b1018; } }
+:root[data-theme="dark"] body:has(> :is(.platform, .admin)) { background: #0f0b1a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body:has(> :is(.platform, .admin)) { background: #0f0b1a; } }
 
 
 /* Anchor links land below the fixed site header, not under it. */
@@ -288,11 +294,13 @@ body:has(main [data-hero]) .site-header:not(.is-solid) {
 .prose-chat strong { font-weight: 600; }
 
 /* ───────── Admin dashboard (fixed design, independent of tenant themes) ───────── */
-/* Calm, high-contrast UI: one blue accent, 44px touch targets, white cards on a soft grey ground. */
-/* Shared by the landing page, sign-in and the admin: Geist, one blue, slate ink, 8px controls, 12px panels. */
+/* Calm, high-contrast UI: one violet accent, 44px touch targets, white cards on a soft grey ground. */
+/* Shared by the landing page, sign-in and the admin: Geist, one violet, aubergine ink, 8px controls, 12px panels. */
 .admin, .platform { font-family: var(--font-platform), var(--font-platform-ar, ui-sans-serif), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--c-ink); font-size: 15px; line-height: 1.5; }
 .admin ::selection, .platform ::selection { background: var(--c-brand); color: var(--c-on-brand); }
 .admin :is(h1, h2, h3, h4), .platform :is(h1, h2, h3, h4) { font-family: inherit; }
+/* Marketing headings speak in the wordmark's geometric voice; Arabic falls back to the platform Arabic face. */
+.platform :is(h1, h2, h3), .p-display { font-family: var(--font-display), var(--font-platform-ar, ui-sans-serif), var(--font-platform), ui-sans-serif, sans-serif; font-weight: 700; }
 .admin :is(h1, h2, h3) { letter-spacing: -0.015em; }
 .admin * { border-color: var(--c-line); }
 .field { display: grid; gap: 0.375rem; font-size: 0.95rem; }
@@ -581,7 +589,7 @@ body:has(main [data-hero]) .site-header:not(.is-solid) {
 .btn, .a-btn { transition: background-color 0.15s, color 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.12s; }
 .btn:active:not(:disabled), .a-btn:active:not(:disabled) { transform: translateY(1px) scale(0.985); }
 .btn-primary:hover { box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--primary) 80%, transparent); }
-.a-btn-primary:hover { box-shadow: 0 8px 18px -10px rgb(30 70 184 / 0.8); }
+.a-btn-primary:hover { box-shadow: 0 8px 18px -10px rgb(var(--c-brand-rgb) / 0.8); }
 
 /* Cards that are links lift slightly; plain cards stay still. */
 :is(a, button).c-card, a.a-card { transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s; }
@@ -634,28 +642,36 @@ details.faq-item[open]::details-content { block-size: auto; }
 
 /* Hero headline: words rise and sharpen one by one, then a stroke draws under the promise. */
 @keyframes h-word { from { opacity: 0; transform: translateY(0.45em); filter: blur(8px); } }
-@keyframes h-mark { from { background-size: 0% 0.085em; } }
-.h-word { display: inline-block; animation: h-word 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(0.08s + var(--i, 0) * 0.06s); }
-.h-mark {
-  background: linear-gradient(var(--c-brand), var(--c-brand)) no-repeat 0 96% / 100% 0.085em; padding-bottom: 0.06em;
-  -webkit-box-decoration-break: clone; box-decoration-break: clone;
-  animation: h-mark 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.95s both;
-}
+/* The promise is underlined the way the logo draws: a bezier stroke pulled by the pen, its two square
+   anchor points landing once the line is down. */
+@keyframes h-pen { from { clip-path: inset(-50% 100% -50% 0); } }
+@keyframes h-pen-a { from { transform: scale(0) rotate(45deg); opacity: 0; } }
+.h-pen { position: relative; white-space: nowrap; }
+.h-pen-path { position: absolute; left: 0; right: 0; bottom: -0.16em; width: 100%; height: 0.3em; overflow: visible; clip-path: inset(-50% 0 -50% 0); animation: h-pen 1.1s cubic-bezier(0.65, 0, 0.35, 1) 0.95s both; }
+.h-pen-path path { fill: none; stroke: var(--c-brand); stroke-width: 0.075em; stroke-linecap: round; }
+.h-pen-a { position: absolute; bottom: -0.09em; width: 0.16em; height: 0.16em; background: var(--c-ink); animation: h-pen-a 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.h-pen-a:nth-of-type(1) { left: -0.08em; animation-delay: 0.9s; }
+.h-pen-a:nth-of-type(2) { right: -0.08em; animation-delay: 1.95s; }
 
 /* Scroll reveals: content is visible without JS; the observer only hides what is still below the fold. */
 .js-reveal [data-reveal]:not(.is-in) { opacity: 0; transform: translateY(22px); }
 [data-reveal] { transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1); transition-delay: var(--d, 0s); }
 
-/* Section seams (roof peak, bubble tail): the shape grows out of its section, the echo line wipes
-   outward from the peak, then the logo's three dots pop in one after another. */
+/* Section seams (the pen path): the crest grows out of its section, the road line wipes outward
+   from the crest, the anchor point lands on it, then its handle opens and the control dots appear. */
 .sky-edge[data-reveal] { opacity: 1 !important; transform: none !important; }
 .sky-rise { transform-box: fill-box; transform-origin: 50% 100%; transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1); }
 .tail-rise { transform-origin: 50% 0%; transition-delay: 0.15s; }
 .roof-line { clip-path: inset(0); transition: clip-path 1.3s cubic-bezier(0.22, 1, 0.36, 1) 0.35s; }
-.roof-dots span { width: 7px; height: 7px; border-radius: 999px; transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s; transition-delay: calc(0.9s + var(--i, 0) * 0.14s); }
+.pen-anchor { display: block; width: 136px; height: 10px; }
+.pen-handle { position: absolute; inset: 4.5px 3px auto; height: 1px; background: var(--pen); opacity: 0.6; transform-origin: 50% 50%; transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) 1.05s; }
+.pen-dot { position: absolute; top: 1.5px; width: 7px; height: 7px; border-radius: 999px; background: var(--pen); transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 1.45s, opacity 0.3s 1.45s; }
+.pen-dot:nth-child(2) { left: 0; } .pen-dot:nth-child(3) { right: 0; }
+.pen-point { position: absolute; left: 50%; top: 0; width: 10px; height: 10px; margin-left: -5px; background: var(--pen); transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.75s, opacity 0.3s 0.75s; }
 .js-reveal .sky-edge:not(.is-in) .sky-rise { transform: scaleY(0); }
 .js-reveal .sky-edge:not(.is-in) .roof-line { clip-path: inset(0 50%); }
-.js-reveal .sky-edge:not(.is-in) .roof-dots span { transform: scale(0); opacity: 0; }
+.js-reveal .sky-edge:not(.is-in) .pen-handle { transform: scaleX(0); }
+.js-reveal .sky-edge:not(.is-in) :is(.pen-dot, .pen-point) { transform: scale(0); opacity: 0; }
 
 /* "Live in three steps": one dot per step, lit in order as its row arrives. */
 .step-dot { width: 9px; height: 9px; flex: none; border-radius: 999px; background: var(--c-brand-dot); box-shadow: 0 0 0 4px rgb(var(--c-brand-rgb) / 0.18); transition: background-color 0.5s, box-shadow 0.6s, transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); transition-delay: calc(var(--d, 0s) + 0.35s); }
@@ -700,7 +716,7 @@ details.faq-item[open]::details-content { block-size: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
   .pop-loop, .typing span { animation: none; }
   .js-reveal [data-reveal]:not(.is-in) { opacity: 1; transform: none; }
-  .js-reveal .sky-edge:not(.is-in) :is(.sky-rise, .roof-dots span) { transform: none; opacity: 1; }
+  .js-reveal .sky-edge:not(.is-in) :is(.sky-rise, .pen-handle, .pen-dot, .pen-point) { transform: none; opacity: 1; }
   .js-reveal .sky-edge:not(.is-in) .roof-line { clip-path: inset(0); }
   .p-typing { display: none; }
 }

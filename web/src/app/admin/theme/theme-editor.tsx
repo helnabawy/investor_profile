@@ -167,7 +167,7 @@ export function ThemeEditor({ tenantId, initial, name, hasDraft, justPublished }
 
         <div className="lg:sticky lg:top-6 lg:self-start">
           <p className="mb-2 text-sm font-semibold">{tt.quickLook} <span className="a-muted font-normal">{tt.quickLookHint}</span></p>
-          <div className="overflow-hidden border shadow-[0_18px_40px_-28px_rgb(15_23_40/0.45)] transition-colors duration-300" style={{ background: t.background, color: t.foreground, borderRadius: t.radius, fontFamily: `"${t.bodyFont}", "${arabicFont(cfg)}"` }} dir={locale === "ar" ? "rtl" : "ltr"}>
+          <div className="overflow-hidden border shadow-[0_18px_40px_-28px_rgb(var(--c-shadow-rgb)/0.45)] transition-colors duration-300" style={{ background: t.background, color: t.foreground, borderRadius: t.radius, fontFamily: `"${t.bodyFont}", "${arabicFont(cfg)}"` }} dir={locale === "ar" ? "rtl" : "ltr"}>
             <div className="flex items-center justify-between border-b px-4 py-3" style={{ borderColor: t.border, background: t.card }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               {cfg.logoUrl ? <img src={cfg.logoUrl} alt="" className="h-6" /> : <span className="font-bold" style={{ fontFamily: `"${t.headingFont}"` }}>{name}</span>}

@@ -2,8 +2,8 @@
 import { useEffect, useRef } from "react";
 
 /**
- * Hero background: a skyline drawn as a dot matrix, in the logo's own vocabulary (the three chat
- * dots). Windows light up in blue, sometimes three in a row like the concierge typing.
+ * Hero background: a skyline drawn as a dot matrix, the city the brand works in. Windows light up
+ * in the brand violet, sometimes three in a row like the concierge typing.
  *
  * Fills its positioned parent. The skyline stands on the element marked `data-skyline-base`, and
  * never lights a window behind elements marked `data-skyline-avoid` (the headline and copy).
@@ -11,9 +11,9 @@ import { useEffect, useRef } from "react";
  */
 
 const PITCH = 20; // px between dots
-const INK = "rgb(15 23 40 / 0.2)"; // fallbacks; the live values come from --c-sky-ink / --c-brand-rgb
+const INK = "rgb(48 20 110 / 0.18)"; // fallbacks; the live values come from --c-sky-ink / --c-brand-rgb
 const DOT = 1.9; // px radius
-const BLUE = "30 70 184";
+const BLUE = "106 43 209";
 
 type Light = { c: number; r: number; t0: number; dur: number };
 type Box = { x0: number; y0: number; x1: number; y1: number };

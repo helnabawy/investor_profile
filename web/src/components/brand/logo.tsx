@@ -3,7 +3,7 @@ import Link from "next/link";
 // OnRoad logo: the "ON ROAD" wordmark, with the A drawn as a pen nib on a bezier path.
 // Platform surfaces only (landing, admin, auth). Tenant sites never use it as their own brand.
 // Drawn in currentColor so it follows light and dark themes. The favicon (public/logo-mark.svg,
-// app/favicon.ico) is the nib alone on a dark tile.
+// public/favicon.ico) is the white nib on a brand-violet tile. Linked, it wears brand-ink.
 
 export function Wordmark({ height = 26,className = "" }: { height?: number; className?: string }) {
   return (
@@ -34,7 +34,7 @@ export function Wordmark({ height = 26,className = "" }: { height?: number; clas
 
 export function Logo({ href = "/", label = "OnRoad home" }: { href?: string; label?: string }) {
   return (
-    <Link href={href} aria-label={label} className="flex min-h-11 items-center text-ink">
+    <Link href={href} aria-label={label} className="flex min-h-11 items-center text-brand-ink">
       <Wordmark />
     </Link>
   );
