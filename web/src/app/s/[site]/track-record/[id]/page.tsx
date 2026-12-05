@@ -9,6 +9,7 @@ import { pct } from "@/lib/price-growth";
 import { AvailableTag, DealCard, DealFacts, PhotoCount } from "@/components/site/deal-card";
 import { ContactForm, OpenChatButton } from "@/components/sections/client";
 import { siteT } from "@/lib/i18n/server";
+import { resized } from "@/lib/image";
 
 type Props = { params: Promise<{ site: string; id: string }> };
 
@@ -82,11 +83,11 @@ export default async function DealPage({ params }: Props) {
         // One large photo with two stacked beside it; on a phone only the large one, the rest follow below.
         <div className={`relative grid h-[min(460px,62vw)] gap-3 ${second ? "sm:grid-cols-3" : ""} ${third ? "sm:grid-rows-2" : ""}`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <div className={`${round} ${second ? "sm:col-span-2" : ""} ${third ? "sm:row-span-2" : ""}`}><img src={cover} alt={d.unit} fetchPriority="high" className={photo} /></div>
+          <div className={`${round} ${second ? "sm:col-span-2" : ""} ${third ? "sm:row-span-2" : ""}`}><img {...resized(cover, "(min-width: 1024px) 60vw, 100vw")} alt={d.unit} fetchPriority="high" className={photo} /></div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          {second && <div className={`${round} hidden sm:block`}><img src={second} alt="" className={photo} /></div>}
+          {second && <div className={`${round} hidden sm:block`}><img {...resized(second, "(min-width: 1024px) 30vw, 50vw")} alt="" className={photo} /></div>}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          {third && <div className={`${round} hidden sm:block`}><img src={third} alt="" className={photo} /></div>}
+          {third && <div className={`${round} hidden sm:block`}><img {...resized(third, "(min-width: 1024px) 30vw, 50vw")} alt="" className={photo} /></div>}
           {d.images.length > 1 && (
             <a href="#photos" className={`absolute bottom-3.5 end-3.5 ${rest.length ? "" : "sm:hidden"}`}><PhotoCount n={d.images.length} label={c.photos} className="!px-3 !py-1.5 !text-sm" /></a>
           )}
@@ -191,7 +192,7 @@ export default async function DealPage({ params }: Props) {
                 {/* The mosaic already shows the second and third photo on wider screens. */}
                 {d.images.slice(1).map((src, i) => (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img key={src + i} src={src} alt="" loading="lazy" decoding="async" className={`aspect-[4/3] w-full rounded-[calc(var(--radius)+4px)] object-cover ${i < 2 ? "sm:hidden" : ""}`} />
+                  <img key={src + i} {...resized(src, "(min-width: 640px) 50vw, 100vw")} alt="" loading="lazy" decoding="async" className={`aspect-[4/3] w-full rounded-[calc(var(--radius)+4px)] object-cover ${i < 2 ? "sm:hidden" : ""}`} />
                 ))}
               </div>
             </section>

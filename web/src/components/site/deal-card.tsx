@@ -6,6 +6,7 @@ import { dealPath } from "@/lib/deals";
 import { pct } from "@/lib/price-growth";
 import type { Locale } from "@/lib/i18n/locales";
 import { SITE } from "@/lib/i18n/site";
+import { resized } from "@/lib/image";
 
 /** Bedrooms, bathrooms and size as a row of icons; the words are there for screen readers. */
 /** With `fill`, a missing fact shows as a dash, so cards in a row keep the same lines. */
@@ -61,7 +62,7 @@ export function DealCard({ d, locale = "en" }: { d: PublicDeal; locale?: Locale 
       <div className={`relative aspect-[3/2] overflow-hidden ${cover ? "bg-muted" : "c-tile flex items-center justify-center"}`}>
         {cover
           // eslint-disable-next-line @next/next/no-img-element
-          ? <img src={cover} alt="" loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
+          ? <img {...resized(cover, "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw")} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
           : <KeyRound size={44} strokeWidth={1.25} aria-hidden className="opacity-60" />}
         <AvailableTag kind={d.availability} locale={locale} className="absolute start-3.5 top-3.5" />
         {d.images.length > 1 && <PhotoCount n={d.images.length} label={c.photos} className="absolute bottom-3 end-3" />}

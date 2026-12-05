@@ -44,7 +44,7 @@ insert into public.tenants (id, slug, name, name_ar, tagline, tagline_ar, defaul
  '{"preset":"desert-sand","layout":"lounge","portraitUrl":"http://127.0.0.1:54321/storage/v1/object/public/media/5c0ab000-0000-4000-8000-000000000001/avatar.jpg?v=4","backdropUrl":"https://www.modon.com/images/modoncorporatelibraries/real-estate/tara-a/hero_image_nightlight_1080x600.jpg?sfvrsn=96a477e_1","ctaLabel":"Get in touch","ctaLabel_ar":"تواصل معي","ctaHref":"/contact","fontArabic":"IBM Plex Sans Arabic"}',
  '{"provider":"auto","assistantName":"Shuhab''s Concierge","assistantName_ar":"مساعد شهاب","suggestions":["Projects in Abu Dhabi","Payment plans","Handover dates","Prices by unit type"],"suggestions_ar":["مشاريع في أبوظبي","خطط الدفع","مواعيد التسليم","الأسعار حسب نوع الوحدة"],"greeting":"Hi, I am Shuhab''s assistant. Ask me about Sei Saadiyat, Tara Park or Granada 2: prices, sizes, payment plans and handover.","greeting_ar":"مرحباً، أنا مساعد شهاب. اسألني عن ساي السعديات أو تارا بارك أو جرانادا 2: الأسعار والمساحات وخطط الدفع والتسليم.","instructions":"You represent Shuhab Al Shehhi, a real estate agent in Abu Dhabi. Be warm and concise. Quote only the figures in the project inventory and say where a figure is not published. Ask about budget, bedrooms and timeline, then offer to put the visitor in touch with Shuhab.","temperature":0.4}',
  '{"socials":{"instagram":"https://www.instagram.com/7d_shehab/"}}',
- '[{"label":"Home","label_ar":"الرئيسية","href":"/"},{"label":"Projects","label_ar":"المشاريع","href":"/projects"},{"label":"Contact","label_ar":"تواصل معي","href":"/contact"}]'
+ '[{"label":"Home","label_ar":"الرئيسية","href":"/"},{"label":"Projects","label_ar":"المشاريع","href":"/projects"},{"label":"Listings","label_ar":"العقارات","href":"/track-record"},{"label":"Contact","label_ar":"تواصل معي","href":"/contact"}]'
 );
 
 insert into public.tenant_members (tenant_id, user_id, role)
@@ -165,5 +165,37 @@ insert into public.projects (id, tenant_id, title, title_ar, developer, develope
     {"unit":"2 BR","unit_ar":"غرفتا نوم","size":"from 1,065 sq ft","size_ar":"من 1,065 قدم²","before":990000,"now":1710000,"available":3},
     {"unit":"3 BR","unit_ar":"3 غرف نوم","size":"from 1,808 sq ft","size_ar":"من 1,808 قدم²","before":1800000,"now":2570000,"available":2}]}',
  true, true, 2);
+
+-- DEMO DEALS (user's request, 5 Dec 2026; local demo only). Invented sales, not Shuhab's real track record:
+-- every description says so and the buyers are "Demo buyer". Bought prices are the projects' published launch
+-- prices; "worth today" is the seed's demo today-price (Granada 2: Bloom's real Dec 2026 price). No photos of
+-- their own, so each shows its project's. Replace with Shuhab's real deals before any real publishing.
+insert into public.deals (tenant_id, project_id, unit, unit_ar, project_name, project_name_ar, area, area_ar,
+  property_type, property_type_ar, bedrooms, bathrooms, size, description, description_ar, amenities, amenities_ar,
+  client_name, bought_price, current_value, paid, closed_on, valued_on, show_on_site, show_price, availability) values
+('5c0ab000-0000-4000-8000-000000000001', '5c0ab000-0000-4000-8000-000000000101', '2 BR, Saadiyat Cultural District', 'شقة غرفتين، المنطقة الثقافية في السعديات',
+ 'Sei Saadiyat', 'ساي السعديات', 'Saadiyat Island', 'جزيرة السعديات', 'Apartment', 'شقة', '2', '3', null,
+ 'DEMO DEAL for this sample site, not a real sale. A 2-bedroom bought at the launch price on the 5/45/50 plan, now offered for resale.',
+ 'صفقة تجريبية لهذا الموقع النموذجي وليست بيعاً حقيقياً. شقة بغرفتين اشتُريت بسعر الإطلاق بخطة 5/45/50، ومعروضة الآن لإعادة البيع.',
+ '{"Off-plan","5/45/50 plan","Handover Q4 2030"}', '{"على المخطط","خطة 5/45/50","التسليم الربع الرابع 2030"}',
+ 'Demo buyer A', 4500000, 5180000, 675000, '2025-10-15', '2026-12-05', true, true, 'sale'),
+('5c0ab000-0000-4000-8000-000000000001', '5c0ab000-0000-4000-8000-000000000102', '1 BR, podium garden view', 'شقة غرفة نوم، إطلالة على حديقة البوديوم',
+ 'Tara Park', 'تارا بارك', 'Reem Island', 'جزيرة الريم', 'Apartment', 'شقة', '1', '2', '871 sq ft',
+ 'DEMO DEAL for this sample site, not a real sale. A 1-bedroom bought at launch on the 40/60 plan before the project sold out.',
+ 'صفقة تجريبية لهذا الموقع النموذجي وليست بيعاً حقيقياً. شقة بغرفة نوم اشتُريت عند الإطلاق بخطة 40/60 قبل نفاد المشروع.',
+ '{"Off-plan","40/60 plan","Opposite Reem Mall"}', '{"على المخطط","خطة 40/60","مقابل ريم مول"}',
+ 'Demo buyer B', 1600000, 1950000, 400000, '2025-12-02', '2026-12-05', true, true, 'sale'),
+('5c0ab000-0000-4000-8000-000000000001', '5c0ab000-0000-4000-8000-000000000103', '1 BR, courtyard side', 'شقة غرفة نوم، جهة الفناء',
+ 'Granada 2', 'جرانادا 2', 'Bloom Living, Zayed City', 'بلوم ليفينج، مدينة زايد', 'Apartment', 'شقة', '1', '2', '624 sq ft',
+ 'DEMO DEAL for this sample site, not a real sale. A 1-bedroom bought at launch in May 2025; Bloom''s price for the same type is now higher.',
+ 'صفقة تجريبية لهذا الموقع النموذجي وليست بيعاً حقيقياً. شقة بغرفة نوم اشتُريت عند الإطلاق في مايو 2025، وسعر بلوم للنوع نفسه أعلى الآن.',
+ '{"Off-plan","5/45/50 plan","Handover Q1 2028"}', '{"على المخطط","خطة 5/45/50","التسليم الربع الأول 2028"}',
+ 'Demo buyer C', 690000, 1120000, 241500, '2025-05-20', '2026-12-05', true, true, 'sale'),
+('5c0ab000-0000-4000-8000-000000000001', '5c0ab000-0000-4000-8000-000000000103', 'Studio, investor unit', 'استوديو، وحدة استثمارية',
+ 'Granada 2', 'جرانادا 2', 'Bloom Living, Zayed City', 'بلوم ليفينج، مدينة زايد', 'Studio', 'استوديو', null, '1', '366 sq ft',
+ 'DEMO DEAL for this sample site, not a real sale. A studio bought for rental income; the buyer asked to keep the price private.',
+ 'صفقة تجريبية لهذا الموقع النموذجي وليست بيعاً حقيقياً. استوديو اشتُري للدخل الإيجاري، وطلب المشتري إبقاء السعر خاصاً.',
+ '{"Off-plan","Rental investment"}', '{"على المخطط","استثمار إيجاري"}',
+ 'Demo buyer D', 630000, 720000, null, '2025-06-10', '2026-12-05', true, false, 'sale');
 
 commit;
