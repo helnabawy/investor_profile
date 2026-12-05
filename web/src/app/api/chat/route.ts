@@ -108,6 +108,9 @@ export async function POST(req: Request) {
     timeout: { firstChunkMs: 28_000, totalMs: 45_000 },
     temperature: tenant.ai_config?.temperature ?? 0.4,
     maxOutputTokens: 600,
+    // Claude thinks before answering by default (medium effort on Haiku 5.5), which makes a chat reply
+    // wait several seconds. Short concierge answers don't need it. Other providers ignore this.
+    providerOptions: { anthropic: { effort: "low" } },
     onEnd: async ({ text }) => {
       if (!text?.trim()) return;
       await db.from("chat_messages").insert({ session_id: sessionId, tenant_id: tenant.id, role: "assistant", content: text });
