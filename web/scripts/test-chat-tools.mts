@@ -2,7 +2,7 @@
 // Run: pnpm exec tsx --conditions=react-server --env-file=.env.local scripts/test-chat-tools.ts
 import { createClient } from "@supabase/supabase-js";
 import { chatTools } from "../src/lib/ai/tools";
-import { buildInstructions, loadCatalogue, retrieveSnippets } from "../src/lib/ai/knowledge";
+import { buildInstructions, loadCatalogue, loadDeals, retrieveSnippets } from "../src/lib/ai/knowledge";
 import type { Tenant } from "../src/lib/types";
 
 const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false } });
@@ -23,6 +23,18 @@ assert(r2.results.some((r) => r.includes("Palm Crescent")), "full-text search 'p
 
 const r3 = (await tools.searchProjects.execute!({ query: "Hills Park" }, ctx)) as { results: string[] };
 assert(!r3.results.some((r) => r.includes("Hills Park Villa")), `search never returns another tenant's projects (got: ${r3.results.map((r) => r.split(" [")[0]).join(", ") || "none"})`);
+
+// Track record: the concierge learns only what the site shows — never the buyer, a hidden deal or a hidden price.
+const dealBase = { tenant_id: tenant!.id, client_name: "Secret Buyer", bought_price: 1_234_000, current_value: 1_542_500, closed_on: "2026-01-15" };
+const { data: dealRows } = await db.from("deals").insert([
+  { ...dealBase, unit: "Chat test shown", show_on_site: true, show_price: false },
+  { ...dealBase, unit: "Chat test hidden", show_on_site: false, show_price: false },
+]).select("id");
+const dealPrompt = buildInstructions(tenant!, [], [], "en", await loadDeals(db, tenant!.id));
+if (dealRows) await db.from("deals").delete().in("id", dealRows.map((d) => d.id));
+assert(dealPrompt.includes("## Track record") && dealPrompt.includes("Chat test shown") && dealPrompt.includes("+25%"), "prompt carries the deals shown on the site with the buyer's gain");
+assert(!dealPrompt.includes("Secret Buyer") && !dealPrompt.includes("Chat test hidden") && !dealPrompt.includes("1,234,000"), "prompt never carries the buyer, a hidden deal or a hidden price");
+assert(!buildInstructions(tenant!, [], []).includes("## Track record"), "no track record section without deals");
 
 const noContact = (await tools.captureLead.execute!({ name: "Sam" }, ctx)) as { saved: boolean };
 assert(!noContact.saved, "captureLead refuses without phone/email");

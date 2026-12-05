@@ -15,6 +15,7 @@ import { isLocale, type Locale } from "@/lib/i18n/locales";
 import { translateToArabic, TRANSLATE_LIMITS } from "@/lib/ai/translate";
 import { checkWebhookUrl, sendWebhook } from "@/lib/webhooks";
 import { checkRow, MAX_IMPORT_ROWS } from "@/lib/project-import";
+import { cleanDeal, TRACK_RECORD_PATH } from "@/lib/deals";
 
 export type ActionResult = { ok: boolean; error?: string; id?: string };
 
@@ -349,6 +350,52 @@ export async function saveLeadNotes(_: ActionResult | null, f: FormData): Promis
   if (error) return { ok: false, error: error.message };
   revalidatePath("/admin/leads");
   return { ok: true };
+}
+
+// ───────────── deals ─────────────
+const uuidRe = /^[0-9a-f-]{36}$/i;
+
+/** A finished sale. Created from a lead ("Mark as won") it also closes that lead. */
+export async function saveDeal(_: ActionResult | null, f: FormData): Promise<ActionResult> {
+  const { db, tenant } = await getAdmin();
+  const { t } = await adminT();
+  const id = fd(f, "id");
+  const checked = cleanDeal((k) => fd(f, k), (k) => f.get(k) === "on");
+  if ("error" in checked) return { ok: false, error: t.deals.errors[checked.error] };
+  // A linked project or lead must be this site's own; anything else is dropped, not trusted.
+  const own = async (table: "projects" | "leads", value: string) => {
+    if (!uuidRe.test(value)) return null;
+    const { data } = await db.from(table).select("id").eq("id", value).eq("tenant_id", tenant.id).maybeSingle();
+    return (data?.id as string | undefined) ?? null;
+  };
+  const [project_id, lead_id] = await Promise.all([own("projects", fd(f, "project_id")), own("leads", fd(f, "lead_id"))]);
+  const row = { ...checked.row, tenant_id: tenant.id, project_id, lead_id };
+  const { error } = id && uuidRe.test(id)
+    ? await db.from("deals").update(row).eq("id", id).eq("tenant_id", tenant.id)
+    : await db.from("deals").insert(row);
+  if (error) return { ok: false, error: error.message };
+  if (!id && lead_id) await db.from("leads").update({ status: "closed" }).eq("id", lead_id).eq("tenant_id", tenant.id);
+  revalidatePath("/admin", "layout");
+  redirect("/admin/deals");
+}
+
+export async function deleteDeal(id: string) {
+  const { db, tenant } = await getAdmin();
+  await db.from("deals").delete().eq("id", id).eq("tenant_id", tenant.id);
+  revalidatePath("/admin", "layout");
+  redirect("/admin/deals");
+}
+
+/** Puts a "Listings" link (the track record page) in the site's menu, once. */
+export async function addTrackRecordToMenu(): Promise<ActionResult> {
+  const { db, tenant } = await getAdmin();
+  const nav = tenant.nav ?? [];
+  if (nav.some((n) => n.href === TRACK_RECORD_PATH)) return { ok: true };
+  if (nav.length >= 10) return { ok: false, error: (await adminT()).t.deals.menuFull };
+  const { error } = await db.from("tenants")
+    .update({ nav: [...nav, { label: "Listings", label_ar: "العقارات", href: TRACK_RECORD_PATH }] }).eq("id", tenant.id);
+  if (error) return { ok: false, error: error.message };
+  return done();
 }
 
 /** Sets or clears the site's lead webhook. The secret is created by the database on first save. */

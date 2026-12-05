@@ -117,5 +117,88 @@ export type Lead = {
   created_at: string;
 };
 
+export const DEAL_AVAILABILITY = ["sale", "rent"] as const;
+export type DealAvailability = (typeof DEAL_AVAILABILITY)[number];
+
+/** A finished sale, as the agent records it. Client details and notes are private to the dashboard. */
+export type Deal = {
+  id: string;
+  tenant_id: string;
+  project_id: string | null;
+  lead_id: string | null;
+  unit: string;
+  unit_ar: string | null;
+  project_name: string | null;
+  project_name_ar: string | null;
+  area: string | null;
+  area_ar: string | null;
+  property_type: string | null;
+  property_type_ar: string | null;
+  bedrooms: string | null;
+  bathrooms: string | null;
+  /** Free text, "651 sq ft". */
+  size: string | null;
+  description: string | null;
+  description_ar: string | null;
+  amenities: string[];
+  amenities_ar: string[];
+  /** The deal's own photos. With none, the site borrows the linked project's. */
+  images: string[];
+  client_name: string | null;
+  client_phone: string | null;
+  notes: string | null;
+  bought_price: number;
+  /** What the unit is worth today; with bought_price it gives the buyer's gain. */
+  current_value: number | null;
+  /** What the buyer has paid so far (off-plan). */
+  paid: number | null;
+  currency: string;
+  closed_on: string; // YYYY-MM-DD
+  valued_on: string | null;
+  show_on_site: boolean;
+  show_price: boolean;
+  /** Shown on every card: the unit is available to buy ("sale") or for rent ("rent"). */
+  availability: DealAvailability;
+  created_at: string;
+};
+
+/**
+ * A deal as the site may show it (the public_deals() database function). No client details; the
+ * amounts are null unless the agent chose to show the price. `growth` is the gain as a fraction.
+ */
+export type PublicDeal = {
+  id: string;
+  unit: string;
+  unit_ar?: string | null;
+  project_name: string | null;
+  project_name_ar?: string | null;
+  area: string | null;
+  area_ar?: string | null;
+  property_type: string | null;
+  property_type_ar?: string | null;
+  bedrooms: string | null;
+  bathrooms: string | null;
+  size: string | null;
+  description: string | null;
+  description_ar?: string | null;
+  amenities: string[];
+  amenities_ar?: string[];
+  /** The deal's photos, or its published project's when it has none of its own. */
+  images: string[];
+  /** Set only when the deal's project is published, so the page can link to it. */
+  project_id: string | null;
+  currency: string;
+  closed_on: string;
+  valued_on: string | null;
+  growth: number | null;
+  bought_price: number | null;
+  current_value: number | null;
+  paid: number | null;
+  availability: DealAvailability;
+};
+
+export const DEAL_COLUMNS =
+  "id,tenant_id,project_id,lead_id,unit,unit_ar,project_name,project_name_ar,area,area_ar,property_type,property_type_ar,bedrooms,bathrooms,size,description,description_ar,amenities,amenities_ar,images,client_name,client_phone,notes,bought_price,current_value,paid,currency,closed_on,valued_on,show_on_site,show_price,availability,created_at";
+
 export const PROJECT_COLUMNS =
   "id,tenant_id,title,developer,area,city,property_type,status,bedrooms,price_from,currency,handover,payment_plan,roi,description,amenities,images,brochure_url,price_growth,for_sale,featured,published,sort,title_ar,developer_ar,area_ar,city_ar,property_type_ar,bedrooms_ar,handover_ar,payment_plan_ar,roi_ar,description_ar,amenities_ar";
