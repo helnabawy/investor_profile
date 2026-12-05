@@ -58,42 +58,48 @@ export async function POST(req: Request) {
 
   const db = supabaseAdmin();
   const client = clientHash(h);
+  const started = Date.now();
+  const since = new Date(Date.now() - 86_400_000).toISOString();
 
-  // Rate limits: per visitor (survives session rotation), per tenant per day, per session burst.
-  const [{ count: recent }, { count: today }] = await Promise.all([
+  // Everything the reply needs is read in parallel, so the visitor waits for about three database
+  // round trips before the model is called instead of seven. The session and prompt data are loaded
+  // even for a request the rate limits then refuse; that costs a few reads, not a model call.
+  const [{ count: recent }, { count: today }, { count: daily }, sessionId, catalogue, snippets, deals] = await Promise.all([
+    // Rate limits: per visitor (survives session rotation), per tenant per day, per session burst (below).
     db.from("chat_messages").select("id", { count: "exact", head: true }).eq("client_hash", client).eq("role", "user").gte("created_at", minutesAgo(10)),
     db.from("chat_messages").select("id", { count: "exact", head: true }).eq("client_hash", client).eq("role", "user").gte("created_at", minutesAgo(24 * 60)),
+    db.from("chat_messages").select("id", { count: "exact", head: true }).eq("tenant_id", tenant.id).eq("role", "user").gte("created_at", since),
+    ensureSession(db, tenant.id, body?.sessionId),
+    loadCatalogue(db, tenant.id),
+    retrieveSnippets(db, tenant.id, lastText),
+    loadDeals(db, tenant.id),
   ]);
   if ((recent ?? 0) >= LIMITS.chatPer10Min || (today ?? 0) >= LIMITS.chatPerDay) {
     return json(429, m.tooMany, cors);
   }
-
-  const since = new Date(Date.now() - 86_400_000).toISOString();
-  const { count: daily } = await db.from("chat_messages").select("id", { count: "exact", head: true })
-    .eq("tenant_id", tenant.id).eq("role", "user").gte("created_at", since);
   if ((daily ?? 0) >= tenantPlan(tenant).dailyChat) {
     return json(429, m.busy, cors);
   }
 
-  const sessionId = await ensureSession(db, tenant.id, body?.sessionId);
-  const { count: burst } = await db.from("chat_messages").select("id", { count: "exact", head: true })
-    .eq("session_id", sessionId).eq("role", "user").gte("created_at", new Date(Date.now() - 60_000).toISOString());
+  const [{ count: burst }, { data: past }] = await Promise.all([
+    db.from("chat_messages").select("id", { count: "exact", head: true })
+      .eq("session_id", sessionId).eq("role", "user").gte("created_at", new Date(Date.now() - 60_000).toISOString()),
+    db.from("chat_messages").select("role,content").eq("session_id", sessionId).order("created_at", { ascending: false }).limit(MAX_HISTORY - 1),
+  ]);
   if ((burst ?? 0) >= 8) return json(429, m.slowDown, cors);
 
   const models = resolveModels(tenant.ai_config ?? {});
   if (!models.length) return json(503, "No AI provider configured. Set GOOGLE_GENERATIVE_AI_API_KEY, GROQ_API_KEY, OPENROUTER_API_KEY or ANTHROPIC_API_KEY.", cors);
 
-  const [{ data: past }, catalogue, snippets, deals] = await Promise.all([
-    db.from("chat_messages").select("role,content").eq("session_id", sessionId).order("created_at", { ascending: false }).limit(MAX_HISTORY - 1),
-    loadCatalogue(db, tenant.id),
-    retrieveSnippets(db, tenant.id, lastText),
-    loadDeals(db, tenant.id),
-  ]);
   const history: ModelMessage[] = [
     ...((past ?? []) as { role: "user" | "assistant"; content: string }[]).reverse().map((m) => ({ role: m.role, content: m.content })),
     { role: "user", content: lastText },
   ];
-  await db.from("chat_messages").insert({ session_id: sessionId, tenant_id: tenant.id, role: "user", content: lastText, client_hash: client });
+  // Saved while the model starts answering; the reply is stored only after it, so the two stay in order.
+  const savedQuestion = db.from("chat_messages")
+    .insert({ session_id: sessionId, tenant_id: tenant.id, role: "user", content: lastText, client_hash: client })
+    .then(({ error }) => { if (error) console.error("[chat] could not save the question", error); });
+  const prepMs = Date.now() - started;
 
   const result = streamText({
     model: fallbackModel(models.map((m) => m.model as LanguageModelV4)),
@@ -112,6 +118,7 @@ export async function POST(req: Request) {
     // wait several seconds. Short concierge answers don't need it. Other providers ignore this.
     providerOptions: { anthropic: { effort: "low" } },
     onEnd: async ({ text }) => {
+      await savedQuestion;
       if (!text?.trim()) return;
       await db.from("chat_messages").insert({ session_id: sessionId, tenant_id: tenant.id, role: "assistant", content: text });
       await db.from("chat_sessions").update({ updated_at: new Date().toISOString() }).eq("id", sessionId);
@@ -137,7 +144,8 @@ export async function POST(req: Request) {
         },
       }),
     ),
-    headers: cors,
+    // Time spent before the model was called, readable in the browser's network panel.
+    headers: { ...cors, "server-timing": `prep;dur=${prepMs}` },
   });
 }
 

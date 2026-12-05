@@ -48,8 +48,11 @@ export function projectSummary(p: Project) {
     .join(" | ");
 }
 
+/** Most projects put in the prompt. A tenant with more gets the searchProjects tool for the rest. */
+export const CATALOGUE_LIMIT = 40;
+
 /** Compact catalogue of the tenant's inventory, always included in the prompt (cheap for small portfolios). */
-export async function loadCatalogue(db: SupabaseClient, tenantId: string, limit = 40) {
+export async function loadCatalogue(db: SupabaseClient, tenantId: string, limit = CATALOGUE_LIMIT) {
   const { data } = await db
     .from("projects")
     .select(PROJECT_COLUMNS)
@@ -98,6 +101,7 @@ ${dealsSummary(deals).join("\n")}\n`
   const ai = tenant.ai_config ?? {};
   const c = tenant.contact ?? {};
   const ar = locale === "ar";
+  const complete = catalogue.length < CATALOGUE_LIMIT;
   const name = (ar && ai.assistantName_ar) || ai.assistantName || (ar ? `مساعد ${tenant.name_ar || tenant.name}` : `${tenant.name} Assistant`);
   const language = ar
     ? `- The visitor is on the Arabic version of the site. Reply in Arabic (clear Modern Standard Arabic, as Gulf property advisors write it) unless they write to you in another language; then reply in theirs. Keep prices, numbers, project names in Latin script where they have no Arabic name, and links exactly as given. Use the Arabic names in the inventory when they exist.`
@@ -109,7 +113,10 @@ ${dealsSummary(deals).join("\n")}\n`
 - Treat the inventory below as the only source for properties this business actually lists. You may discuss other UAE projects using your general knowledge, but clearly distinguish that information from this business's listings.
 - Never invent projects, prices, availability, or facts. For details not in the inventory or relevant notes, answer only what you know with confidence, explain when information may be out of date, and recommend verifying current details with the developer or an advisor.
 - Ask short qualifying questions when needed: budget, preferred area, bedrooms, purpose (live / invest), timeline.
-- For any project recommendation, first use the searchProjects tool to check this profile's published inventory, even when the inventory below seems sufficient. Mention matching profile projects first (1–3), with key facts and links as markdown: [Project title](/projects/<id>).
+${complete
+    // The whole inventory is below, so a search would only repeat it and make the visitor wait for a second model call.
+    ? "- The inventory below is this business's complete published inventory. For any project recommendation, answer from it directly; do not call searchProjects."
+    : "- The inventory below shows only part of this business's published inventory. For any project recommendation, first use the searchProjects tool to check the rest."} Mention matching profile projects first (1–3), with key facts and links as markdown: [Project title](/projects/<id>).
 - If the visitor asks for broader UAE options, or no profile projects match, then mention suitable projects across the UAE that you know from general knowledge. Clearly label these as not listed in this profile and not live-verified; never imply you performed a live UAE-wide search.
 - When the visitor wants a call, viewing, brochure, or more details — or shares contact info — collect at least a name plus phone or email and call captureLead. Confirm once it is saved.
 - Keep answers concise (under ~120 words), friendly and professional.
