@@ -20,9 +20,10 @@ export async function requestOrigin() {
  */
 export async function siteSitemap(tenant: Tenant, base: string): Promise<MetadataRoute.Sitemap> {
   const db = supabasePublic();
-  const [{ data: projects }, { data: pages }] = await Promise.all([
+  const [{ data: projects }, { data: pages }, { data: deals }] = await Promise.all([
     db.from("projects").select("id").eq("tenant_id", tenant.id).eq("published", true),
     db.from("pages").select("slug").eq("tenant_id", tenant.id).eq("published", true),
+    db.rpc("public_deals", { t: tenant.id }),
   ]);
   const { defaultLocale, locales } = siteLocales(tenant);
   const prefix = (l: string) => (l === defaultLocale ? "" : `/${l}`);
@@ -32,6 +33,9 @@ export async function siteSitemap(tenant: Tenant, base: string): Promise<Metadat
   };
   const paths = new Set<string>(["/", "/projects"]);
   if (tenant.ai_config?.enabled !== false) paths.add("/concierge");
+  const shown = ((deals ?? []) as { id: string }[]);
+  if (shown.length) paths.add("/track-record"); // the page opens once a deal is shown
+  for (const d of shown) paths.add(`/track-record/${d.id}`);
   for (const p of pages ?? []) if (p.slug) paths.add(`/${p.slug}`); // "" is the home page
   for (const p of projects ?? []) paths.add(`/projects/${p.id}`);
   return [...paths].flatMap((path) => {

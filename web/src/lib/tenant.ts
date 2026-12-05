@@ -3,7 +3,7 @@ import { cache } from "react";
 import { cookies, headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { supabaseAdmin, supabasePublic } from "./supabase/server";
-import type { Faq, Page, Project, Tenant } from "./types";
+import type { Faq, Page, Project, PublicDeal, Tenant } from "./types";
 import { PROJECT_COLUMNS } from "./types";
 import type { ThemeConfig } from "./theme";
 import { PREVIEW_COOKIE, verifyPreviewToken } from "./preview";
@@ -128,4 +128,13 @@ export const getFaqs = cache(async (tenantId: string) => {
     .eq("published", true)
     .order("sort");
   return localize((data ?? []) as Faq[], await siteLocale());
+});
+
+/**
+ * Finished deals the agent chose to show, newest first. Read through the public_deals() database
+ * function, which leaves out client details and blanks the amounts unless the agent shows the price.
+ */
+export const getPublicDeals = cache(async (tenantId: string) => {
+  const { data } = await supabasePublic().rpc("public_deals", { t: tenantId });
+  return localize((data ?? []) as PublicDeal[], await siteLocale());
 });

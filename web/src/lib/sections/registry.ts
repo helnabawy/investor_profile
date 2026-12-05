@@ -170,6 +170,23 @@ export const SECTION_DEFS: SectionDef[] = [
     defaults: { title: "Our portfolio", title_ar: "محفظة مشاريعنا" },
   },
   {
+    type: "track-record",
+    label: "Track record",
+    description: "Deals you closed and what each buyer has gained. Filled from Deals in your dashboard",
+    fields: [
+      { name: "title", label: "Title", type: "text" },
+      { name: "subtitle", label: "Subtitle", type: "text" },
+      { name: "limit", label: "How many", type: "number", placeholder: "Empty shows all" },
+      { name: "totals", label: "Totals above the deals", type: "select", options: ["Show", "Hide"] },
+    ],
+    defaults: {
+      title: "Our track record", title_ar: "سجل صفقاتنا",
+      subtitle: "Units our clients bought through us, and what they are worth today.",
+      subtitle_ar: "وحدات اشتراها عملاؤنا عن طريقنا، وما تساويه اليوم.",
+      totals: "Show",
+    },
+  },
+  {
     type: "features",
     label: "Features / why us",
     description: "Grid of value propositions",

@@ -9,7 +9,7 @@ insert into public.tenants (id, slug, name, name_ar, tagline, tagline_ar, defaul
  '{"preset":"calm-green","layout":"lounge","portraitUrl":"https://images.unsplash.com/photo-1560250097-0b93528c311a?w=600&h=600&fit=crop&crop=faces&q=80","backdropUrl":"https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=2400&q=80","ctaLabel":"Book a consultation","ctaLabel_ar":"احجز استشارة","ctaHref":"/contact","fontArabic":"IBM Plex Sans Arabic"}',
  '{"provider":"auto","assistantName":"Aurelia Concierge","assistantName_ar":"مساعد أوريليا","suggestions":["Dubai market overview","Best areas to invest","ROI & rental yields","Mortgage options","Buying costs & fees","Off-plan vs ready"],"suggestions_ar":["نظرة على سوق دبي","أفضل المناطق للاستثمار","العائد والإيجارات","خيارات التمويل العقاري","تكاليف ورسوم الشراء","على الخارطة أم جاهز؟"],"greeting":"Welcome to Aurelia Estates. I can help you explore off-plan and ready properties, compare payment plans, or arrange a private viewing. What are you looking for?","greeting_ar":"أهلاً بك في أوريليا العقارية. يمكنني مساعدتك في استكشاف العقارات على الخارطة والجاهزة، ومقارنة خطط الدفع، أو ترتيب معاينة خاصة. عمّ تبحث؟","instructions":"You represent Aurelia Estates, a boutique advisory for investors buying in Dubai. Be warm, concise and discreet. Always try to understand budget, preferred area, bedrooms and timeline, then recommend matching projects from the inventory. Offer to arrange a call once the visitor shows interest.","temperature":0.4}',
  '{"email":"hello@aurelia.example","phone":"+971 50 000 0000","whatsapp":"971500000000","address":"Business Bay, Dubai, UAE","address_ar":"الخليج التجاري، دبي، الإمارات","hours":"Mon–Sat, 9:00–19:00","hours_ar":"الإثنين–السبت، 9:00–19:00"}',
- '[{"label":"Home","label_ar":"الرئيسية","href":"/"},{"label":"About","label_ar":"من نحن","href":"/about"},{"label":"Projects","label_ar":"المشاريع","href":"/projects"},{"label":"Contact","label_ar":"تواصل معنا","href":"/contact"}]'
+ '[{"label":"Home","label_ar":"الرئيسية","href":"/"},{"label":"About","label_ar":"من نحن","href":"/about"},{"label":"Projects","label_ar":"المشاريع","href":"/projects"},{"label":"Contact","label_ar":"تواصل معنا","href":"/contact"},{"label":"Listings","label_ar":"العقارات","href":"/track-record"}]'
 ),
 ('22222222-2222-2222-2222-222222222222', 'skyline', 'Skyline Homes', 'سكاي لاين هومز', 'Family homes & rentals', null, 'en', '{en,ar}',
  '{"preset":"modern","layout":"classic"}',
@@ -101,6 +101,45 @@ update public.projects set
     {"unit":"2 BR + maid","unit_ar":"غرفتا نوم + غرفة خادمة","available":2,"size":"135","before":1670000,"now":2000000,"psfBefore":1150,"psfNow":1380,"paid":668000},
     {"unit":"3 BR","unit_ar":"3 غرف نوم","available":0,"size":"175","before":1959000,"now":2300000,"psfBefore":1040,"psfNow":1221,"paid":783000}]}'
 where tenant_id = '11111111-1111-1111-1111-111111111111' and title = 'Marina Vista Residences';
+
+-- Finished deals on the demo site, shown on its Listings (track record) page. Each is linked to a
+-- demo project by title; a deal with no photos of its own shows its project's.
+insert into public.deals (tenant_id, project_id, unit, unit_ar, project_name, project_name_ar, area, area_ar,
+  property_type, property_type_ar, bedrooms, bathrooms, size, description, description_ar, amenities, amenities_ar,
+  images, client_name, notes, bought_price, current_value, paid, closed_on, valued_on, show_on_site, show_price, for_sale)
+select '11111111-1111-1111-1111-111111111111', p.id, v.unit, v.unit_ar, v.project, v.project_ar, v.area, v.area_ar,
+  v.ptype, v.ptype_ar, v.beds, v.baths, v.size, v.descr, v.descr_ar, v.amen, v.amen_ar,
+  v.images, v.client, v.notes, v.bought, v.worth, v.paid, v.closed, v.valued, v.on_site, v.price, v.for_sale
+from (values
+  ('3 BR townhouse, end unit', 'تاون هاوس 3 غرف، وحدة طرفية', 'Creek Garden Townhouses', 'تاون هاوس كريك غاردن', 'Dubai Creek Harbour', 'مرسى خور دبي',
+   'Townhouse', 'تاون هاوس', '3', '4', '2,150 sq ft',
+   'End-unit townhouse bought at launch on a 40/60 plan. The owner is relocating and is selling it again through us, with 40% already paid to the developer.',
+   'تاون هاوس طرفي اشتُري عند الإطلاق بخطة دفع 40/60. المالك ينتقل ويعيد بيعه عن طريقنا، وقد دُفع 40% للمطوّر.',
+   '{"End unit","Private garden","Maid''s room","Two parking spaces"}'::text[], '{"وحدة طرفية","حديقة خاصة","غرفة خادمة","موقفان"}'::text[],
+   '{"https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1400&q=80","https://images.unsplash.com/photo-1600210491892-03d54c0aaf87?w=1400&q=80","https://images.unsplash.com/photo-1600566752355-35792bedcfea?w=1400&q=80"}'::text[],
+   'Demo buyer A', 'Wants to sell before handover.', 3050000::numeric, 3780000::numeric, 1220000::numeric, '2024-05-14'::date, '2026-11-30'::date, true, true, true),
+  ('2 BR, high floor, marina view', 'شقة غرفتين، طابق مرتفع، إطلالة على المارينا', 'Marina Vista Residences', 'مساكن مارينا فيستا', 'Dubai Marina', 'دبي مارينا',
+   'Apartment', 'شقة', '2', '3', '1,130 sq ft',
+   'Bought in the first launch phase, before two price rises. Now rented out to a long-term tenant.',
+   'اشتُريت في المرحلة الأولى من الإطلاق قبل زيادتين في السعر. مؤجّرة الآن لمستأجر طويل الأمد.',
+   '{"Marina view","Balcony","Gym","Pool"}'::text[], '{"إطلالة على المارينا","شرفة","نادٍ رياضي","مسبح"}'::text[],
+   '{"https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=1400&q=80","https://images.unsplash.com/photo-1600573472591-ee6b68d14c68?w=1400&q=80"}'::text[],
+   'Demo buyer B', null, 1360000::numeric, 1720000::numeric, null::numeric, '2025-01-20'::date, '2026-11-30'::date, true, true, false),
+  ('5 BR signature villa', 'فيلا مميزة 5 غرف', 'Palm Crescent Villas', 'فلل بالم كريسنت', 'Palm Jumeirah', 'نخلة جميرا',
+   'Villa', 'فيلا', '5', '6', '7,400 sq ft',
+   'A beachfront villa for a family moving to Dubai. The buyer asked us to keep the price private.',
+   'فيلا على الشاطئ لعائلة انتقلت إلى دبي. طلب المشتري إبقاء السعر خاصاً.',
+   '{"Private beach","Pool","Cinema room","Staff quarters"}'::text[], '{"شاطئ خاص","مسبح","غرفة سينما","سكن للعاملين"}'::text[],
+   '{}'::text[], 'Demo buyer C', 'Price kept private at the buyer''s request.', 18500000::numeric, 22900000::numeric, null::numeric, '2024-09-03'::date, '2026-11-30'::date, true, false, false),
+  ('1 BR, Burj view', 'شقة غرفة نوم، إطلالة على البرج', 'Downtown Arc Tower', 'برج داون تاون آرك', 'Downtown Dubai', 'وسط مدينة دبي',
+   'Apartment', 'شقة', '1', '2', '780 sq ft',
+   'A ready unit bought for rental income. Let within three weeks of transfer.',
+   'وحدة جاهزة اشتُريت للدخل الإيجاري. أُجّرت خلال ثلاثة أسابيع من نقل الملكية.',
+   '{"Burj Khalifa view","Furnished","Concierge"}'::text[], '{"إطلالة على برج خليفة","مفروشة","خدمة الكونسيرج"}'::text[],
+   '{}'::text[], 'Demo buyer D', null, 1150000::numeric, 1410000::numeric, null::numeric, '2023-11-08'::date, '2026-11-30'::date, true, true, false)
+) as v(unit, unit_ar, project, project_ar, area, area_ar, ptype, ptype_ar, beds, baths, size, descr, descr_ar, amen, amen_ar,
+       images, client, notes, bought, worth, paid, closed, valued, on_site, price, for_sale)
+left join public.projects p on p.tenant_id = '11111111-1111-1111-1111-111111111111' and p.title = v.project;
 
 insert into public.faqs (tenant_id, question, question_ar, answer, answer_ar, sort) values
 ('11111111-1111-1111-1111-111111111111', 'Can foreigners buy property in Dubai?', 'هل يمكن للأجانب شراء العقارات في دبي؟',

@@ -1,8 +1,12 @@
 import Link from "@/components/site/link";
 import type { Section } from "@/lib/sections/registry";
 import type { Tenant } from "@/lib/types";
-import { getFaqs, getProjects } from "@/lib/tenant";
+import { getFaqs, getProjects, getPublicDeals } from "@/lib/tenant";
 import { ProjectCard } from "../site/project-card";
+import { DealCard } from "../site/deal-card";
+import { dealTotals } from "@/lib/deals";
+import { pct } from "@/lib/price-growth";
+import { formatNumber } from "@/lib/i18n/locales";
 import { ChatAwareLink, ConciergeAsk, ContactForm, OpenChatButton, ProjectExplorer, Reveal } from "./client";
 import { Mail, MapPin, Phone, Check, MessageCircle, Clock, ChevronDown, ArrowRight, Building2, LineChart, UserRound, ChevronRight } from "lucide-react";
 import { formatPrice, whatsappLink } from "@/lib/format";
@@ -270,6 +274,40 @@ async function SectionView({ s, tenant, layout, index, next }: { s: Section; ten
         <Wrap className={headed ? "!pt-12 md:!pt-16" : ""}>
           {!headed && <Heading as={index === 0 ? "h1" : "h2"} title={str(p.title)} subtitle={str(p.subtitle)} />}
           <ProjectExplorer projects={projects} />
+        </Wrap>
+      );
+    }
+
+    case "track-record": {
+      const all = await getPublicDeals(tenant.id);
+      if (!all.length) return null;
+      const deals = Number(p.limit) > 0 ? all.slice(0, Number(p.limit)) : all;
+      const totals = dealTotals(all);
+      const d = t.deals;
+      const figures: [string, string][] = [
+        [d.dealsClosed, formatNumber(totals.count, locale)],
+        ...(totals.average != null && totals.valued > 1 ? [[d.averageGain, pct(totals.average)] as [string, string]] : []),
+        ...(totals.best != null ? [[d.bestGain, pct(totals.best)] as [string, string]] : []),
+      ];
+      const headed = layout === "lounge" && index > 0; // a page-header above already titles the page
+      return (
+        <Wrap className={headed ? "!pt-12 md:!pt-16" : ""}>
+          {!headed && <Heading as={index === 0 ? "h1" : "h2"} title={str(p.title)} subtitle={str(p.subtitle)} />}
+          {/* One deal is its own total; the strip starts earning its place at two. */}
+          {str(p.totals) !== "Hide" && totals.count > 1 && (
+            <dl className="mb-10 flex flex-wrap gap-x-14 gap-y-5 border-y py-6">
+              {figures.map(([label, value]) => (
+                <div key={label} className="flex flex-col-reverse gap-1.5">
+                  <dt className="text-sm text-muted-foreground">{label}</dt>
+                  <dd className="font-heading text-3xl text-primary md:text-4xl"><bdi dir="ltr">{value}</bdi></dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {deals.map((deal, i) => <Reveal key={deal.id} delay={Math.min(i, 5) * 0.08} className="h-full"><DealCard d={deal} locale={locale} /></Reveal>)}
+          </div>
+          <p className="mt-8 max-w-3xl text-sm text-muted-foreground">{d.disclaimer}</p>
         </Wrap>
       );
     }

@@ -3,7 +3,7 @@ import { getAdmin } from "@/lib/admin/context";
 import { PageTitle } from "@/components/admin/ui";
 import { StatusSelect } from "./status-select";
 import { NotesForm } from "./notes-form";
-import { Download, Search } from "lucide-react";
+import { Download, Handshake, Search } from "lucide-react";
 import type { Lead } from "@/lib/types";
 import { whatsappLink } from "@/lib/format";
 import { timeAgo } from "@/lib/admin/time";
@@ -27,7 +27,13 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
   const statusLabel = (s: Status) => tl.statuses[s];
   const { status, id, q: rawQ } = await searchParams;
   const q = rawQ?.trim().slice(0, 100) ?? "";
-  const fetched = ((await db.from("leads").select("*").eq("tenant_id", tenant.id).order("created_at", { ascending: false }).limit(500)).data ?? []) as Lead[];
+  const [leadRows, dealRows] = await Promise.all([
+    db.from("leads").select("*").eq("tenant_id", tenant.id).order("created_at", { ascending: false }).limit(500),
+    db.from("deals").select("id,lead_id").eq("tenant_id", tenant.id).not("lead_id", "is", null),
+  ]);
+  const fetched = (leadRows.data ?? []) as Lead[];
+  // Leads that became a sale, so a won lead reads differently from one that just went quiet.
+  const dealOf = new Map(((dealRows.data ?? []) as { id: string; lead_id: string }[]).map((d) => [d.lead_id, d.id]));
   // Search runs over every field the agent might remember (digits-only for phone numbers).
   const needle = q.toLowerCase(), digits = q.replace(/\D/g, "");
   const all = q
@@ -91,7 +97,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
                     <span className="truncate text-[0.95rem] tabular-nums max-md:hidden">{l.budget ?? "—"}</span>
                     <span className="flex flex-wrap items-center gap-1.5 text-[0.9rem] text-ink-2">{l.source === "chat" ? tl.concierge : tl.form}{arabicPill(l)}{followPill(l)}</span>
                     <span className="a-muted text-[0.9rem]">{timeAgo(l.created_at, locale)}</span>
-                    <span><span className={`a-pill ${cls}`}>{statusLabel(key)}</span></span>
+                    <span>{dealOf.has(l.id) ? <span className="a-pill a-pill-green">{tl.dealRecorded}</span> : <span className={`a-pill ${cls}`}>{statusLabel(key)}</span>}</span>
                   </Link>
                 );
               })}
@@ -132,6 +138,19 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
             <div className="flex flex-col gap-1.5 border-t px-5 pb-4 pt-4">
               <span className="text-[0.95rem] font-semibold">{tl.moveTo}</span>
               <StatusSelect key={cur.id} id={cur.id} value={cur.status} />
+            </div>
+            <div className="flex flex-col gap-2 border-t px-5 py-4">
+              {dealOf.has(cur.id) ? (
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="a-pill a-pill-green">{tl.dealRecorded}</span>
+                  <Link href={`/admin/deals/${dealOf.get(cur.id)}`} className="a-link inline-flex min-h-11 items-center text-[0.95rem]">{tl.viewDeal}</Link>
+                </div>
+              ) : (
+                <>
+                  <Link href={`/admin/deals/new?lead=${cur.id}`} className="a-btn a-btn-ghost self-start"><Handshake size={16} aria-hidden /> {tl.markWon}</Link>
+                  <p className="a-muted text-sm">{tl.markWonHint}</p>
+                </>
+              )}
             </div>
             <div className="border-t px-5 pb-3 pt-4">
               <NotesForm key={cur.id} id={cur.id} notes={cur.notes} followUp={cur.follow_up_on} />

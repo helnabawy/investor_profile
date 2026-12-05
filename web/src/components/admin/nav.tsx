@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAdminT } from "./i18n";
 import type { AdminDict } from "@/lib/i18n/admin";
-import { LayoutDashboard, Settings, Palette, FileText, Building2, HelpCircle, Bot, Inbox, MessagesSquare, BarChart3 } from "lucide-react";
+import { LayoutDashboard, Settings, Palette, FileText, Building2, HelpCircle, Bot, Inbox, MessagesSquare, BarChart3, Handshake } from "lucide-react";
 
 const groups = (s: AdminDict["shell"]) => [
   { title: s.groups.site, items: [
@@ -18,6 +18,7 @@ const groups = (s: AdminDict["shell"]) => [
   ] },
   { title: s.groups.buyers, items: [
     { href: "/admin/leads", label: s.items.leads, icon: Inbox },
+    { href: "/admin/deals", label: s.items.deals, icon: Handshake },
     { href: "/admin/chats", label: s.items.chats, icon: MessagesSquare },
     { href: "/admin/analytics", label: s.items.analytics, icon: BarChart3 },
   ] },
