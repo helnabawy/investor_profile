@@ -52,6 +52,7 @@ export function PriceGrowthSection({ growth, currency }: { growth: PriceGrowth; 
   const rows = growthRows(growth);
   const psfRows = rows.filter((r) => r.psfBefore && r.psfNow);
   const paidRows = rows.filter((r) => r.paidReturn != null);
+  const gainRows = rows.filter((r) => r.gain > 0);
   const { t: d, locale } = useSiteT();
   const g = d.growth;
   const full = fullIn(locale);
@@ -96,8 +97,11 @@ export function PriceGrowthSection({ growth, currency }: { growth: PriceGrowth; 
       </header>
 
       <dl className="flex flex-wrap gap-3">
-        <Tile label={g.gainedPerUnit(currency, before)} value={range(rows.map((r) => r.gain), short)}
-          sub={g.dependingOnType} />
+        {/* Only unit types that gained: a range like "−100K–0" says nothing about gains. */}
+        {gainRows.length > 0 && (
+          <Tile label={g.gainedPerUnit(currency, before)} value={range(gainRows.map((r) => r.gain), short)}
+            sub={g.dependingOnType} />
+        )}
         {best && (
           <Tile label={g.bestGain} value={pct(best.paidReturn!)}
             sub={g.bestSub(best.unit, price(best.gain), price(best.paid!))} />

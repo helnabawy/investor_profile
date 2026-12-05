@@ -6,8 +6,9 @@ const AR_CURRENCY: Record<string, string> = { AED: "درهم", SAR: "ريال", 
 const currencyName = (currency: string, locale: Locale) => (locale === "ar" ? AR_CURRENCY[currency] ?? currency : currency);
 
 /** Short price for cards: "AED 1.5M" / "1.5 مليون درهم". An empty currency gives just the figure. */
-export function formatPrice(value: number | null | undefined, currency = "AED", locale: Locale = "en") {
+export function formatPrice(value: number | null | undefined, currency = "AED", locale: Locale = "en"): string {
   if (value == null) return SITE[locale].card.priceOnRequest;
+  if (Number(value) < 0) return `−${formatPrice(-Number(value), currency, locale)}`; // a loss: "−AED 100K"
   const n = Number(value);
   const m = (n / 1_000_000).toFixed(n % 1_000_000 === 0 ? 0 : 2).replace(/\.?0+$/, "");
   const k = String(Math.round(n / 1_000));
