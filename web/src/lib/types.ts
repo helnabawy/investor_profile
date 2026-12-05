@@ -117,6 +117,9 @@ export type Lead = {
   created_at: string;
 };
 
+export const DEAL_AVAILABILITY = ["sale", "rent"] as const;
+export type DealAvailability = (typeof DEAL_AVAILABILITY)[number];
+
 /** A finished sale, as the agent records it. Client details and notes are private to the dashboard. */
 export type Deal = {
   id: string;
@@ -154,8 +157,8 @@ export type Deal = {
   valued_on: string | null;
   show_on_site: boolean;
   show_price: boolean;
-  /** The owner is selling the unit again through the agent; the site tags it "Available to buy". */
-  for_sale: boolean;
+  /** Shown on every card: the unit is available to buy ("sale") or for rent ("rent"). */
+  availability: DealAvailability;
   created_at: string;
 };
 
@@ -191,11 +194,11 @@ export type PublicDeal = {
   bought_price: number | null;
   current_value: number | null;
   paid: number | null;
-  for_sale: boolean;
+  availability: DealAvailability;
 };
 
 export const DEAL_COLUMNS =
-  "id,tenant_id,project_id,lead_id,unit,unit_ar,project_name,project_name_ar,area,area_ar,property_type,property_type_ar,bedrooms,bathrooms,size,description,description_ar,amenities,amenities_ar,images,client_name,client_phone,notes,bought_price,current_value,paid,currency,closed_on,valued_on,show_on_site,show_price,for_sale,created_at";
+  "id,tenant_id,project_id,lead_id,unit,unit_ar,project_name,project_name_ar,area,area_ar,property_type,property_type_ar,bedrooms,bathrooms,size,description,description_ar,amenities,amenities_ar,images,client_name,client_phone,notes,bought_price,current_value,paid,currency,closed_on,valued_on,show_on_site,show_price,availability,created_at";
 
 export const PROJECT_COLUMNS =
   "id,tenant_id,title,developer,area,city,property_type,status,bedrooms,price_from,currency,handover,payment_plan,roi,description,amenities,images,brochure_url,price_growth,for_sale,featured,published,sort,title_ar,developer_ar,area_ar,city_ar,property_type_ar,bedrooms_ar,handover_ar,payment_plan_ar,roi_ar,description_ar,amenities_ar";

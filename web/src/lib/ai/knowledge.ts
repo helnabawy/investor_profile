@@ -92,7 +92,7 @@ export function buildInstructions(tenant: Tenant, catalogue: Project[], snippets
   const totals = dealTotals(deals);
   const trackRecord = deals.length
     ? `\n## Track record (${totals.count} finished deals shown on the site${totals.average != null ? `, average buyer's gain ${pct(totals.average)}` : ""})
-These are past sales through this business. They are not for sale unless marked AVAILABLE TO BUY; offer those when a visitor is looking for a unit like them, link the deal's page, and suggest leaving their details for the price and a viewing. Quote the figures only as given when a visitor asks about results, past deals or what earlier buyers gained, and link the page as [listings](${TRACK_RECORD_PATH}). Values are the business's own figures; past gains do not guarantee future returns. Never guess a price that is not listed, and never name a buyer.
+These are past sales through this business. Each is marked AVAILABLE TO BUY or AVAILABLE FOR RENT; offer one when a visitor is looking to buy or rent a unit like it, link the deal's page, and suggest leaving their details for the price or rent and a viewing. Quote the figures only as given when a visitor asks about results, past deals or what earlier buyers gained, and link the page as [listings](${TRACK_RECORD_PATH}). Values are the business's own figures; past gains do not guarantee future returns. Never guess a price that is not listed, and never name a buyer.
 ${dealsSummary(deals).join("\n")}\n`
     : "";
   const ai = tenant.ai_config ?? {};

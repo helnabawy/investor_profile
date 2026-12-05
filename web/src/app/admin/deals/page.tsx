@@ -91,7 +91,7 @@ export default async function DealsAdmin({ searchParams }: { searchParams: Promi
                 <span>{growth == null
                   ? <span className="a-muted text-[0.85rem]">{td.noValue}</span>
                   : <span className={`a-pill ${growth >= 0 ? "a-pill-green" : "a-pill-amber"}`}><bdi dir="ltr">{pct(growth)}</bdi></span>}</span>
-                <span className={`text-[0.9rem] font-medium ${d.show_on_site ? "text-success" : "text-quiet"}`}>{d.show_on_site ? (d.show_price ? td.shown : td.shownNoPrice) : td.hidden}{d.for_sale && d.show_on_site && <span className="a-pill a-pill-green ms-2 align-middle">{td.forSale}</span>}</span>
+                <span className={`text-[0.9rem] font-medium ${d.show_on_site ? "text-success" : "text-quiet"}`}>{d.show_on_site ? (d.show_price ? td.shown : td.shownNoPrice) : td.hidden}<span className="a-pill a-pill-green ms-2 align-middle">{d.availability === "sale" ? td.forSale : td.forRent}</span></span>
                 <ChevronRight size={18} className="text-faint rtl:-scale-x-100 max-md:hidden" aria-hidden />
               </Link>
             );

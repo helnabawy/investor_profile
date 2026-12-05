@@ -216,10 +216,16 @@ export function DealForm({ tenantId, deal, projects, lead, today }: {
                 <input type="checkbox" name="show_price" defaultChecked={d?.show_price ?? false} disabled={!showOnSite} className="mt-0.5 h-5 w-5" />
                 <span><span className="font-medium">{td.showPrice}</span><span className="a-muted block text-sm">{td.showPriceHint}</span></span>
               </label>
-              <label className={`flex items-start gap-3 ${showOnSite ? "cursor-pointer" : "opacity-60"}`}>
-                <input type="checkbox" name="for_sale" defaultChecked={d?.for_sale ?? false} disabled={!showOnSite} className="mt-0.5 h-5 w-5" />
-                <span><span className="font-medium">{td.forSale}</span><span className="a-muted block text-sm">{td.forSaleHint}</span></span>
-              </label>
+              {/* Required: a new deal starts with neither picked, so the agent chooses. */}
+              <fieldset className="flex flex-col gap-2.5 border-t pt-4">
+                <legend className="contents"><span className="font-medium">{td.tag}</span><span className="a-muted block text-sm">{td.tagHint}</span></legend>
+                {([["sale", td.forSale, td.forSaleHint], ["rent", td.forRent, td.forRentHint]] as const).map(([value, label, hint]) => (
+                  <label key={value} className="flex cursor-pointer items-start gap-3">
+                    <input type="radio" name="availability" value={value} required defaultChecked={d?.availability === value} className="mt-0.5 h-5 w-5" />
+                    <span><span className="font-medium">{label}</span><span className="a-muted block text-sm">{hint}</span></span>
+                  </label>
+                ))}
+              </fieldset>
             </section>
           </div>
         </div>

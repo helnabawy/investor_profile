@@ -36,8 +36,9 @@ create table public.deals (
   valued_on        date, -- day current_value was last set
   show_on_site     boolean not null default false,
   show_price       boolean not null default false,
-  -- The owner is selling the unit again through the agent: the site tags it "Available to buy".
-  for_sale         boolean not null default false,
+  -- What the unit is on the site for today, chosen by the agent: 'sale' ("Available to buy") or
+  -- 'rent' ("Available for rent"). Required; shown on every card.
+  availability     text not null default 'sale' check (availability in ('sale', 'rent')),
   created_at       timestamptz not null default now()
 );
 create index deals_tenant_closed_idx on public.deals(tenant_id, closed_on desc);
@@ -53,14 +54,13 @@ create policy deals_member_all on public.deals
 -- the agent switched on, for published sites, without client details, and with amounts blanked
 -- unless the agent chose to show the price. The percentage gain is always returned; on its own it
 -- gives away no amounts. A deal with no photos of its own borrows its project's, when that is published.
--- Units available to buy come first.
 create or replace function public.public_deals(t uuid)
 returns table (
   id uuid, unit text, unit_ar text, project_name text, project_name_ar text, area text, area_ar text,
   property_type text, property_type_ar text, bedrooms text, bathrooms text, size text,
   description text, description_ar text, amenities text[], amenities_ar text[], images text[],
   project_id uuid, currency text, closed_on date, valued_on date,
-  growth numeric, bought_price numeric, current_value numeric, paid numeric, for_sale boolean
+  growth numeric, bought_price numeric, current_value numeric, paid numeric, availability text
 )
 language sql stable security definer set search_path = public as $$
   select d.id, d.unit, d.unit_ar, d.project_name, d.project_name_ar, d.area, d.area_ar,
@@ -72,12 +72,12 @@ language sql stable security definer set search_path = public as $$
     case when d.show_price then d.bought_price end,
     case when d.show_price then d.current_value end,
     case when d.show_price then d.paid end,
-    d.for_sale
+    d.availability
   from public.deals d
   join public.tenants tn on tn.id = d.tenant_id and tn.published
   left join public.projects p on p.id = d.project_id and p.published
   where d.tenant_id = t and d.show_on_site
-  order by d.for_sale desc, d.closed_on desc, d.created_at desc
+  order by d.closed_on desc, d.created_at desc
   limit 200;
 $$;
 revoke all on function public.public_deals(uuid) from public;

@@ -106,10 +106,10 @@ where tenant_id = '11111111-1111-1111-1111-111111111111' and title = 'Marina Vis
 -- demo project by title; a deal with no photos of its own shows its project's.
 insert into public.deals (tenant_id, project_id, unit, unit_ar, project_name, project_name_ar, area, area_ar,
   property_type, property_type_ar, bedrooms, bathrooms, size, description, description_ar, amenities, amenities_ar,
-  images, client_name, notes, bought_price, current_value, paid, closed_on, valued_on, show_on_site, show_price, for_sale)
+  images, client_name, notes, bought_price, current_value, paid, closed_on, valued_on, show_on_site, show_price, availability)
 select '11111111-1111-1111-1111-111111111111', p.id, v.unit, v.unit_ar, v.project, v.project_ar, v.area, v.area_ar,
   v.ptype, v.ptype_ar, v.beds, v.baths, v.size, v.descr, v.descr_ar, v.amen, v.amen_ar,
-  v.images, v.client, v.notes, v.bought, v.worth, v.paid, v.closed, v.valued, v.on_site, v.price, v.for_sale
+  v.images, v.client, v.notes, v.bought, v.worth, v.paid, v.closed, v.valued, v.on_site, v.price, v.availability
 from (values
   ('3 BR townhouse, end unit', 'تاون هاوس 3 غرف، وحدة طرفية', 'Creek Garden Townhouses', 'تاون هاوس كريك غاردن', 'Dubai Creek Harbour', 'مرسى خور دبي',
    'Townhouse', 'تاون هاوس', '3', '4', '2,150 sq ft',
@@ -117,28 +117,28 @@ from (values
    'تاون هاوس طرفي اشتُري عند الإطلاق بخطة دفع 40/60. المالك ينتقل ويعيد بيعه عن طريقنا، وقد دُفع 40% للمطوّر.',
    '{"End unit","Private garden","Maid''s room","Two parking spaces"}'::text[], '{"وحدة طرفية","حديقة خاصة","غرفة خادمة","موقفان"}'::text[],
    '{"https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1400&q=80","https://images.unsplash.com/photo-1600210491892-03d54c0aaf87?w=1400&q=80","https://images.unsplash.com/photo-1600566752355-35792bedcfea?w=1400&q=80"}'::text[],
-   'Demo buyer A', 'Wants to sell before handover.', 3050000::numeric, 3780000::numeric, 1220000::numeric, '2024-05-14'::date, '2026-11-30'::date, true, true, true),
+   'Demo buyer A', 'Wants to sell before handover.', 3050000::numeric, 3780000::numeric, 1220000::numeric, '2024-05-14'::date, '2026-11-30'::date, true, true, 'sale'::text),
   ('2 BR, high floor, marina view', 'شقة غرفتين، طابق مرتفع، إطلالة على المارينا', 'Marina Vista Residences', 'مساكن مارينا فيستا', 'Dubai Marina', 'دبي مارينا',
    'Apartment', 'شقة', '2', '3', '1,130 sq ft',
    'Bought in the first launch phase, before two price rises. Now rented out to a long-term tenant.',
    'اشتُريت في المرحلة الأولى من الإطلاق قبل زيادتين في السعر. مؤجّرة الآن لمستأجر طويل الأمد.',
    '{"Marina view","Balcony","Gym","Pool"}'::text[], '{"إطلالة على المارينا","شرفة","نادٍ رياضي","مسبح"}'::text[],
    '{"https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=1400&q=80","https://images.unsplash.com/photo-1600573472591-ee6b68d14c68?w=1400&q=80"}'::text[],
-   'Demo buyer B', null, 1360000::numeric, 1720000::numeric, null::numeric, '2025-01-20'::date, '2026-11-30'::date, true, true, false),
+   'Demo buyer B', null, 1360000::numeric, 1720000::numeric, null::numeric, '2025-01-20'::date, '2026-11-30'::date, true, true, 'rent'),
   ('5 BR signature villa', 'فيلا مميزة 5 غرف', 'Palm Crescent Villas', 'فلل بالم كريسنت', 'Palm Jumeirah', 'نخلة جميرا',
    'Villa', 'فيلا', '5', '6', '7,400 sq ft',
    'A beachfront villa for a family moving to Dubai. The buyer asked us to keep the price private.',
    'فيلا على الشاطئ لعائلة انتقلت إلى دبي. طلب المشتري إبقاء السعر خاصاً.',
    '{"Private beach","Pool","Cinema room","Staff quarters"}'::text[], '{"شاطئ خاص","مسبح","غرفة سينما","سكن للعاملين"}'::text[],
-   '{}'::text[], 'Demo buyer C', 'Price kept private at the buyer''s request.', 18500000::numeric, 22900000::numeric, null::numeric, '2024-09-03'::date, '2026-11-30'::date, true, false, false),
+   '{}'::text[], 'Demo buyer C', 'Price kept private at the buyer''s request.', 18500000::numeric, 22900000::numeric, null::numeric, '2024-09-03'::date, '2026-11-30'::date, true, false, 'sale'),
   ('1 BR, Burj view', 'شقة غرفة نوم، إطلالة على البرج', 'Downtown Arc Tower', 'برج داون تاون آرك', 'Downtown Dubai', 'وسط مدينة دبي',
    'Apartment', 'شقة', '1', '2', '780 sq ft',
    'A ready unit bought for rental income. Let within three weeks of transfer.',
    'وحدة جاهزة اشتُريت للدخل الإيجاري. أُجّرت خلال ثلاثة أسابيع من نقل الملكية.',
    '{"Burj Khalifa view","Furnished","Concierge"}'::text[], '{"إطلالة على برج خليفة","مفروشة","خدمة الكونسيرج"}'::text[],
-   '{}'::text[], 'Demo buyer D', null, 1150000::numeric, 1410000::numeric, null::numeric, '2023-11-08'::date, '2026-11-30'::date, true, true, false)
+   '{}'::text[], 'Demo buyer D', null, 1150000::numeric, 1410000::numeric, null::numeric, '2023-11-08'::date, '2026-11-30'::date, true, true, 'rent')
 ) as v(unit, unit_ar, project, project_ar, area, area_ar, ptype, ptype_ar, beds, baths, size, descr, descr_ar, amen, amen_ar,
-       images, client, notes, bought, worth, paid, closed, valued, on_site, price, for_sale)
+       images, client, notes, bought, worth, paid, closed, valued, on_site, price, availability)
 left join public.projects p on p.tenant_id = '11111111-1111-1111-1111-111111111111' and p.title = v.project;
 
 insert into public.faqs (tenant_id, question, question_ar, answer, answer_ar, sort) values

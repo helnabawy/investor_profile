@@ -2,7 +2,7 @@
 // Shared by the dashboard form, the server action, the site section and the concierge.
 import { parseAmount, pct } from "./price-growth";
 import { intlLocale, type Locale } from "./i18n/locales";
-import type { Deal, PublicDeal } from "./types";
+import { DEAL_AVAILABILITY, type Deal, type DealAvailability, type PublicDeal } from "./types";
 
 export const TRACK_RECORD_PATH = "/track-record";
 /** A deal's own page on the site. */
@@ -25,11 +25,12 @@ export function monthYear(day: string | null | undefined, locale: Locale = "en")
 }
 
 export type DealInput = Omit<Deal, "id" | "tenant_id" | "project_id" | "lead_id" | "created_at">;
-export type DealError = "unit" | "price" | "date";
+export type DealError = "unit" | "price" | "date" | "availability";
 
 /**
  * Reads the deal form. Amounts are read the way agents type them ("1.2M", "1,150,000"). A deal needs
- * a unit, what the buyer paid and the day it closed; everything else is optional.
+ * a unit, what the buyer paid, the day it closed and whether it is available to buy or for rent;
+ * everything else is optional.
  */
 export function cleanDeal(get: (key: string) => string, on: (key: string) => boolean): { row: DealInput } | { error: DealError } {
   const text = (k: string, max: number) => get(k).slice(0, max) || null;
@@ -40,6 +41,8 @@ export function cleanDeal(get: (key: string) => string, on: (key: string) => boo
   if (!bought) return { error: "price" };
   const closed = get("closed_on");
   if (!isDay(closed)) return { error: "date" };
+  const availability = get("availability");
+  if (!(DEAL_AVAILABILITY as readonly string[]).includes(availability)) return { error: "availability" };
   const value = parseAmount(get("current_value"));
   const valued = get("valued_on");
   const showOnSite = on("show_on_site");
@@ -63,8 +66,7 @@ export function cleanDeal(get: (key: string) => string, on: (key: string) => boo
       show_on_site: showOnSite,
       // The price can only be shown on a deal that is itself shown.
       show_price: showOnSite && on("show_price"),
-      // Only a deal on the site can be tagged as available to buy.
-      for_sale: showOnSite && on("for_sale"),
+      availability: availability as DealAvailability,
     },
   };
 }
@@ -88,7 +90,7 @@ export function dealsSummary(deals: PublicDeal[]) {
     [d.project_name, d.area].filter(Boolean).join(", "),
     [d.property_type, d.bedrooms && `${d.bedrooms} bed`, d.bathrooms && `${d.bathrooms} bath`, d.size].filter(Boolean).join(", "),
     `sold ${monthYear(d.closed_on)}`,
-    d.for_sale && "AVAILABLE TO BUY now (the owner is selling it again through this business)",
+    d.availability === "sale" ? "AVAILABLE TO BUY" : "AVAILABLE FOR RENT",
     d.bought_price != null && `bought for ${money(d.bought_price, d.currency)}`,
     d.current_value != null && `worth ${money(d.current_value, d.currency)}`,
     d.growth != null && `buyer's gain ${pct(d.growth)}${d.valued_on ? ` as of ${monthYear(d.valued_on)}` : ""}`,

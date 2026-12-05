@@ -1,8 +1,8 @@
 import { Bath, BedDouble, Camera, KeyRound, MapPin, Ruler } from "lucide-react";
 import Link from "@/components/site/link";
-import type { PublicDeal } from "@/lib/types";
+import type { DealAvailability, PublicDeal } from "@/lib/types";
 import { formatPrice } from "@/lib/format";
-import { dealPath, monthYear } from "@/lib/deals";
+import { dealPath } from "@/lib/deals";
 import { pct } from "@/lib/price-growth";
 import type { Locale } from "@/lib/i18n/locales";
 import { SITE } from "@/lib/i18n/site";
@@ -25,11 +25,13 @@ export function DealFacts({ d, locale = "en", className = "", fill = false }: { 
   );
 }
 
-/** A past client's unit back on the market through the agent. */
-export function AvailableTag({ locale = "en", className = "" }: { locale?: Locale; className?: string }) {
+/** A past client's unit back on the market through the agent: for sale (filled) or for rent (outlined). */
+export function AvailableTag({ kind, locale = "en", className = "" }: { kind: DealAvailability; locale?: Locale; className?: string }) {
+  const c = SITE[locale].deals;
+  const look = kind === "sale" ? "bg-primary text-primary-foreground" : "bg-card text-primary ring-1 ring-inset ring-primary";
   return (
-    <span className={`c-badge gap-1.5 bg-primary text-primary-foreground ${className}`}>
-      <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden />{SITE[locale].deals.availableToBuy}
+    <span className={`c-badge gap-1.5 ${look} ${className}`}>
+      <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden />{kind === "sale" ? c.availableToBuy : c.availableForRent}
     </span>
   );
 }
@@ -61,10 +63,7 @@ export function DealCard({ d, locale = "en" }: { d: PublicDeal; locale?: Locale 
           // eslint-disable-next-line @next/next/no-img-element
           ? <img src={cover} alt="" loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
           : <KeyRound size={44} strokeWidth={1.25} aria-hidden className="opacity-60" />}
-        <span className="absolute inset-x-3.5 top-3.5 flex flex-wrap gap-2">
-          {d.for_sale && <AvailableTag locale={locale} />}
-          <span className="c-badge bg-card text-primary">{c.sold(monthYear(d.closed_on, locale))}</span>
-        </span>
+        <AvailableTag kind={d.availability} locale={locale} className="absolute start-3.5 top-3.5" />
         {d.images.length > 1 && <PhotoCount n={d.images.length} label={c.photos} className="absolute bottom-3 end-3" />}
       </div>
       <div className="flex flex-1 flex-col gap-3 p-5">

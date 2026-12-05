@@ -63,7 +63,11 @@ export default async function DealPage({ params }: Props) {
     : [];
   const money: [string, number | null][] = [[c.boughtFor, d.bought_price], [c.worthToday, d.current_value], [c.paidSoFar, d.paid]];
 
-  const wa = whatsappLink(tenant.contact?.whatsapp, d.for_sale ? c.buyWa(d.unit) : c.waInterest(d.unit));
+  // The enquiry asks to buy or to rent this unit, as the agent tagged it.
+  const ask = d.availability === "sale"
+    ? { title: c.buyTitle, sub: c.buyTitleSub, interest: c.buyInterest(d.unit), wa: c.buyWa(d.unit) }
+    : { title: c.rentTitle, sub: c.rentTitleSub, interest: c.rentInterest(d.unit), wa: c.rentWa(d.unit) };
+  const wa = whatsappLink(tenant.contact?.whatsapp, ask.wa);
   const tel = tenant.contact?.phone;
   const chat = tenant.ai_config?.enabled !== false;
   const [cover, second, third, ...rest] = d.images;
@@ -92,8 +96,7 @@ export default async function DealPage({ params }: Props) {
       <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
         <div className="flex min-w-0 flex-col gap-2.5">
           <span className="flex flex-wrap gap-2">
-            {d.for_sale && <AvailableTag locale={locale} />}
-            <span className="c-badge c-tile">{c.sold(sold)}</span>
+            <AvailableTag kind={d.availability} locale={locale} />
             {d.property_type && <span className="c-badge bg-muted"><bdi>{d.property_type}</bdi></span>}
           </span>
           <h1 className="text-balance text-[clamp(1.9rem,3.4vw,2.75rem)] font-bold leading-[1.1]"><bdi>{d.unit}</bdi></h1>
@@ -199,9 +202,9 @@ export default async function DealPage({ params }: Props) {
 
         <aside className="flex min-w-0 flex-[1_1_21rem] flex-col gap-4 lg:sticky lg:top-24">
           <div className="c-card p-7 shadow-[0_12px_32px_rgb(0_0_0/0.07)]">
-            <h2 className="text-[1.35rem] font-bold">{d.for_sale ? c.buyTitle : c.wantSimilar}</h2>
-            <p className="mb-5 mt-1 text-[0.95rem] text-muted-foreground">{d.for_sale ? c.buyTitleSub : c.wantSimilarSub}</p>
-            <ContactForm interest={d.for_sale ? c.buyInterest(d.unit) : c.interest(d.unit)} />
+            <h2 className="text-[1.35rem] font-bold">{ask.title}</h2>
+            <p className="mb-5 mt-1 text-[0.95rem] text-muted-foreground">{ask.sub}</p>
+            <ContactForm interest={ask.interest} />
           </div>
           {(wa || tel || chat) && (
             <div className="flex flex-col gap-3 rounded-[calc(var(--radius)+4px)] bg-muted p-6">
