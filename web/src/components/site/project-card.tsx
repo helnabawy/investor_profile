@@ -4,6 +4,7 @@ import { formatPrice } from "@/lib/format";
 import { growthRows } from "@/lib/price-growth";
 import type { Locale } from "@/lib/i18n/locales";
 import { SITE } from "@/lib/i18n/site";
+import { resized } from "@/lib/image";
 
 // Rendered by server sections and by the client project explorer, so the language comes in as a prop.
 
@@ -38,7 +39,7 @@ export function ProjectCard({ p, locale = "en" }: { p: Project; locale?: Locale 
       <div className="relative aspect-[3/2] overflow-hidden bg-muted">
         {p.images[0] && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={p.images[0]} alt={p.title} loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
+          <img {...resized(p.images[0], "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw")} alt={p.title} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
         )}
         <span className="absolute inset-x-3.5 top-3.5 flex flex-wrap gap-1.5">
           <span className={`c-badge ${p.status === "ready" ? "bg-primary text-primary-foreground" : "bg-card text-primary"}`}>{statusLabel(p.status, locale)}</span>

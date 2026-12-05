@@ -24,7 +24,8 @@ const nextConfig = (phase: string): NextConfig => (checkRootDomain(phase), {
   output: process.env.VERCEL ? undefined : "standalone",
   // Lets a second build live beside a running dev server (the site exporter builds into its own folder).
   distDir: process.env.NEXT_DIST_DIR ?? ".next",
-  images: { remotePatterns: [{ protocol: "https", hostname: "**" }] },
+  // Tenant photos go through the resizer (src/lib/image.ts). Sources rarely change, so keep resized copies a month.
+  images: { remotePatterns: [{ protocol: "https", hostname: "**" }], minimumCacheTTL: 2_592_000 },
   turbopack: {
     rules: {
       "*.css": {

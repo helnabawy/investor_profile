@@ -6,6 +6,7 @@ import { jsonLd } from "@/lib/seo";
 import { initials } from "@/lib/format";
 import { siteT } from "@/lib/i18n/server";
 import { arabicFont, googleFontsHref, resolveTheme, siteLayout, themeCss } from "@/lib/theme";
+import { googleFontsCss } from "@/lib/google-fonts";
 import { LoungeSidebar } from "@/components/lounge/sidebar";
 import { LoungeFooter } from "@/components/lounge/footer";
 import { NotOnHome } from "@/components/lounge/not-on-home";
@@ -107,6 +108,7 @@ async function TenantShell({ children, params }: Props) {
   const layout = siteLayout(tenant.theme);
   // The lounge UI face rides in the same stylesheet request as the theme fonts.
   const fonts = googleFontsHref(theme, locale, arabicFont(tenant.theme), layout === "lounge" ? ["family=Hanken+Grotesk:wght@400;500;600"] : []);
+  const fontsCss = fonts ? await googleFontsCss(fonts) : null;
   const chat = ai.enabled !== false && (
     <ChatWidget
       storageKey={tenant.slug}
@@ -127,9 +129,15 @@ async function TenantShell({ children, params }: Props) {
     <>
       {fonts && (
         <>
-          <link rel="preconnect" href="https://fonts.googleapis.com" />
           <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-          <link rel="stylesheet" href={fonts} />
+          {fontsCss ? (
+            <style dangerouslySetInnerHTML={{ __html: fontsCss }} />
+          ) : (
+            <>
+              <link rel="preconnect" href="https://fonts.googleapis.com" />
+              <link rel="stylesheet" href={fonts} />
+            </>
+          )}
         </>
       )}
       <style dangerouslySetInnerHTML={{ __html: themeCss(theme, locale, arabicFont(tenant.theme)) }} />

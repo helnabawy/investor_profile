@@ -11,6 +11,7 @@ import { TemplateAsk } from "./ask";
 import { siteT } from "@/lib/i18n/server";
 import type { SiteDict } from "@/lib/i18n/site";
 import type { Locale } from "@/lib/i18n/locales";
+import { resized } from "@/lib/image";
 
 /** The page language and its words, handed down from templateSection. */
 type L = { t: SiteDict; locale: Locale };
@@ -33,9 +34,9 @@ const planShort = (plan: string | null) => plan?.match(/^\s*\d{1,2}\s*\/\s*\d{1,
 const handover = (p: Project, { t }: L) => (p.status === "ready" ? t.card.ready : p.handover ?? "");
 const facts = (p: Project, { t, locale }: L) => [p.area, statusLabel(p.status, locale), p.for_sale && t.card.availableForSale].filter(Boolean).join(" · ");
 
-function Img({ src, alt = "", className }: { src: string; alt?: string; className: string }) {
+function Img({ src, alt = "", className, sizes = "(min-width: 1024px) 50vw, 100vw" }: { src: string; alt?: string; className: string; sizes?: string }) {
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={src} alt={alt} loading="lazy" decoding="async" className={className} />;
+  return <img {...resized(src, sizes)} alt={alt} loading="lazy" decoding="async" className={className} />;
 }
 
 function Ask({ tenant, p, shape, l }: { tenant: Tenant; p: P; shape: "pill" | "field" | "line"; l: L }) {

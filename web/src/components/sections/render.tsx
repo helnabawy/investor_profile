@@ -11,6 +11,7 @@ import { siteLayout, type SiteLayout } from "@/lib/theme";
 import { Backdrop } from "../lounge/backdrop";
 import { templateSection } from "../templates/sections";
 import { siteT } from "@/lib/i18n/server";
+import { resized } from "@/lib/image";
 
 type P = Record<string, unknown>;
 const str = (v: unknown) => (typeof v === "string" ? v : "");
@@ -81,7 +82,7 @@ async function SectionView({ s, tenant, layout, index, next }: { s: Section; ten
               <article className={`on-photo relative isolate grid md:min-h-[34rem] md:items-center overflow-hidden md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] ${layout === "lounge" ? "lounge-room" : "rounded-[calc(var(--radius)+6px)] bg-[var(--lounge-ink)]"}`}>
                 {str(it.image) && (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={str(it.image)} alt="" loading="lazy" className="lounge-story-img aspect-[4/3] w-full object-cover md:absolute md:inset-0 md:-z-10 md:aspect-auto md:h-full" />
+                  <img {...resized(str(it.image), "(min-width: 768px) 100vw, 100vw")} alt="" loading="lazy" className="lounge-story-img aspect-[4/3] w-full object-cover md:absolute md:inset-0 md:-z-10 md:aspect-auto md:h-full" />
                 )}
                 <div aria-hidden className="absolute inset-0 -z-10 rtl:-scale-x-100 bg-[linear-gradient(90deg,var(--lounge-ink)_0%,color-mix(in_srgb,var(--lounge-ink)_88%,transparent)_38%,color-mix(in_srgb,var(--lounge-ink)_25%,transparent)_75%,transparent_100%)] max-md:hidden" />
                 <div className="px-6 pb-10 pt-8 sm:px-12 md:py-16 lg:px-16">
@@ -121,7 +122,7 @@ async function SectionView({ s, tenant, layout, index, next }: { s: Section; ten
           <div className="relative min-w-0 flex-[1_1_24rem]">
             {str(p.image) ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={str(p.image)} alt="" fetchPriority="high" className="block h-[min(560px,70vw)] min-h-[340px] w-full rounded-[calc(var(--radius)+8px)] object-cover" />
+              <img {...resized(str(p.image), "(min-width: 1024px) 50vw, 100vw")} alt="" fetchPriority="high" className="block h-[min(560px,70vw)] min-h-[340px] w-full rounded-[calc(var(--radius)+8px)] object-cover" />
             ) : <div className="h-[460px] rounded-[calc(var(--radius)+8px)] bg-muted" />}
             {featured && (
               <Link href={`/projects/${featured.id}`} className="absolute inset-x-4 bottom-4 flex flex-wrap items-center justify-between gap-x-5 gap-y-2 rounded-[calc(var(--radius)+2px)] bg-card px-5 py-4 shadow-[0_10px_28px_rgb(0_0_0/0.18)] transition hover:-translate-y-0.5 sm:inset-x-5 sm:bottom-5">
@@ -163,7 +164,7 @@ async function SectionView({ s, tenant, layout, index, next }: { s: Section; ten
           {str(p.image) && (
             <Reveal className="min-w-0 flex-[1_1_22rem]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={str(p.image)} alt="" loading="lazy" className="block h-[min(460px,80vw)] w-full rounded-[calc(var(--radius)+8px)] object-cover" />
+              <img {...resized(str(p.image), "(min-width: 1024px) 45vw, 100vw")} alt="" loading="lazy" className="block h-[min(460px,80vw)] w-full rounded-[calc(var(--radius)+8px)] object-cover" />
             </Reveal>
           )}
           <Reveal delay={0.08} className="flex min-w-0 flex-[1_1_28rem] flex-col gap-7">
@@ -191,7 +192,7 @@ async function SectionView({ s, tenant, layout, index, next }: { s: Section; ten
         <section data-hero className="relative flex min-h-[88vh] items-end overflow-hidden text-white">
           {str(p.image) && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={str(p.image)} alt="" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" />
+            <img {...resized(str(p.image), "100vw")} alt="" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" />
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/20" />
           <div className="relative mx-auto w-full max-w-7xl px-5 pb-20 pt-40 md:pb-28">
@@ -239,7 +240,7 @@ async function SectionView({ s, tenant, layout, index, next }: { s: Section; ten
             {str(p.image) && (
               <Reveal delay={0.1}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={str(p.image)} alt="" className="aspect-[4/5] w-full rounded-[var(--radius)] object-cover" />
+                <img {...resized(str(p.image), "(min-width: 768px) 40vw, 100vw")} alt="" loading="lazy" className="aspect-[4/5] w-full rounded-[var(--radius)] object-cover" />
               </Reveal>
             )}
           </div>
@@ -315,7 +316,7 @@ async function SectionView({ s, tenant, layout, index, next }: { s: Section; ten
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {arr<string>(p.images).map((src, i) => (
               // eslint-disable-next-line @next/next/no-img-element
-              <img key={i} src={src} alt="" loading="lazy" decoding="async" className="aspect-[4/3] w-full rounded-[var(--radius)] bg-muted object-cover" />
+              <img key={i} {...resized(src, "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw")} alt="" loading="lazy" decoding="async" className="aspect-[4/3] w-full rounded-[var(--radius)] bg-muted object-cover" />
             ))}
           </div>
         </Wrap>

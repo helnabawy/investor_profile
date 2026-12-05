@@ -7,6 +7,7 @@ import type { Contact, Faq, NavItem, Project } from "@/lib/types";
 import { formatPrice, whatsappLink } from "@/lib/format";
 import { statusLabel } from "../site/project-card";
 import { TemplateAsk } from "./ask";
+import { resized } from "@/lib/image";
 
 type Tab = "projects" | "questions" | "contact";
 
@@ -80,7 +81,7 @@ export function FoyerHome({ name, tagline, title, subtitle, image, projects, faq
       <div className={`t-foyer-photo relative flex min-h-[560px] min-w-0 flex-[1.15_1_460px] items-end justify-end overflow-hidden p-[clamp(1rem,2.4vw,2rem)] ${chat ? "!pb-24" : ""}`}>
         {image && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={image} alt="" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" />
+          <img {...resized(image, "(min-width: 1024px) 55vw, 100vw")} alt="" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" />
         )}
         <section aria-label={c.explore} className="relative w-full max-w-[540px] rounded-2xl bg-card px-5 pb-5 pt-2.5 shadow-[0_30px_60px_-30px_rgb(0_0_0/0.6)]">
           <div role="tablist" aria-label={t.foyer.sections} className="flex gap-1 pb-2 pt-1">
@@ -99,7 +100,7 @@ export function FoyerHome({ name, tagline, title, subtitle, image, projects, faq
                   <Link key={p.id} href={`/projects/${p.id}`} className="group flex min-h-[76px] items-center gap-3.5 border-t py-2">
                     {p.images[0]
                       // eslint-disable-next-line @next/next/no-img-element
-                      ? <img src={p.images[0]} alt={p.title} loading="lazy" className="h-[58px] w-[76px] shrink-0 rounded-lg object-cover" />
+                      ? <img {...resized(p.images[0], "76px", 256)} alt={p.title} loading="lazy" className="h-[58px] w-[76px] shrink-0 rounded-lg object-cover" />
                       : <span className="h-[58px] w-[76px] shrink-0 rounded-lg bg-muted" />}
                     <span className="flex min-w-0 flex-1 flex-col leading-snug">
                       <span className="truncate text-[1.05rem] font-bold group-hover:underline group-hover:underline-offset-4">{p.title}</span>

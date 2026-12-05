@@ -61,7 +61,7 @@ while (queue.length) {
     continue;
   }
   const html = await res.text();
-  pages.set(path, html);
+  pages.set(path, unresize(html));
   for (const [, href] of html.matchAll(/href="(\/[^"#?]*)"/g)) {
     const p = href.length > 1 ? href.replace(/\/$/, "") : href;
     if (!SKIP.test(p) && !pages.has(p) && !missing.has(p)) queue.push(p);
@@ -73,6 +73,13 @@ if (!pages.has("/")) {
 }
 for (const p of missing) if (p !== "/") warn(`link to ${p} has no page; left as is`);
 console.log(`Found ${pages.size} pages.`);
+
+// The live site serves photos through Next's resizer (/_next/image?url=…, see src/lib/image.ts). A static host has
+// no resizer, so point every resized URL back at its original, which step 3 then copies into the export.
+// "&" appears as "&amp;" in markup and as "\\u0026" in the page data.
+function unresize(html) {
+  return html.replace(/\/_next\/image\?url=([^&"'\s\\]+)(?:&amp;|\\u0026|&)w=\d+(?:&amp;|\\u0026|&)q=\d+/g, (_, u) => decodeURIComponent(u));
+}
 
 // ───────── 2. load each page in a browser to collect every script, style and image it uses ─────────
 function chromiumPath() {
@@ -91,6 +98,7 @@ const images = new Set(); // absolute URLs of images hosted elsewhere
     try {
       const u = new URL(r.url());
       if (!r.ok()) return;
+      if (u.origin === site.origin && u.pathname === "/_next/image") return void images.add(u.searchParams.get("url")); // its original, see unresize()
       if (u.origin === site.origin) {
         if (!u.searchParams.has("_rsc") && (u.pathname.startsWith("/_next/") || /\.[a-z0-9]{2,5}$/i.test(u.pathname)) && !/^\/(admin|api)\//.test(u.pathname)) {
           assets.set(u.pathname, await r.body());

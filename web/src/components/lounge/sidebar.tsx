@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { Building2, CircleUserRound, House, LogIn, Mail, Menu, MessagesSquare, FileText, X } from "lucide-react";
 import type { NavItem } from "@/lib/types";
 import { cn, initials } from "@/lib/format";
+import { resized } from "@/lib/image";
 
 const ICONS: [RegExp, typeof House][] = [
   [/^\/$/, House],
@@ -27,7 +28,7 @@ function Monogram({ name, portraitUrl }: { name: string; portraitUrl?: string })
       {portraitUrl ? (
         <span className="h-28 w-28 overflow-hidden rounded-full shadow-[0_14px_32px_-12px_rgb(0_0_0/0.7)] ring-2 ring-[color-mix(in_srgb,var(--sidebar-mark)_55%,transparent)] ring-offset-4 ring-offset-[var(--sidebar)]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={portraitUrl} alt="" className="h-full w-full object-cover object-[50%_30%]" />
+          <img {...resized(portraitUrl, "112px", 384)} alt="" className="h-full w-full object-cover object-[50%_30%]" />
         </span>
       ) : (
         <span className="font-heading text-[2.6rem] leading-none tracking-tight text-[var(--sidebar-mark)]">{letters}</span>
@@ -48,7 +49,7 @@ function Panel({ name, logoUrl, portraitUrl, nav, cta, onNavigate }: Props & { o
       <Link href="/" onClick={onNavigate} className="flex min-h-[200px] flex-1 basis-[38%] items-center justify-center px-6 py-10" aria-label={t.common.homeOf(name)}>
         {logoUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={logoUrl} alt={name} className="max-h-24 w-auto max-w-[80%] object-contain" />
+          <img {...resized(logoUrl, "192px", 384)} alt={name} className="max-h-24 w-auto max-w-[80%] object-contain" />
         ) : (
           <Monogram name={name} portraitUrl={portraitUrl} />
         )}

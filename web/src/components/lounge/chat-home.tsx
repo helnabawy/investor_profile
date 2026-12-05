@@ -6,6 +6,7 @@ import { ChatError, MessageView, Typing, awaitingReply, useConciergeChat } from 
 import { useSiteT } from "@/components/site/link";
 import { cn, initials as initialsOf } from "@/lib/format";
 import { Backdrop } from "./backdrop";
+import { resized } from "@/lib/image";
 
 type Props = {
   name: string;
@@ -40,7 +41,7 @@ function Avatar({ src, name, size }: { src?: string; name: string; size: "lg" | 
     >
       {src ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={src} alt="" className="h-full w-full object-cover object-[50%_30%]" />
+        <img {...resized(src, size === "lg" ? "176px" : "44px", 384)} alt="" className="h-full w-full object-cover object-[50%_30%]" />
       ) : (
         <span className={cn("font-heading text-[var(--lounge-accent)]", size === "lg" ? "text-5xl" : "text-sm")}>{initials}</span>
       )}
