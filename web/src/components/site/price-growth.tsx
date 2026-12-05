@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, TrendingUp } from "lucide-react";
-import { growthRows, pct, type GrowthRow, type PriceGrowth } from "@/lib/price-growth";
+import { availabilityLabel, growthRows, pct, type GrowthRow, type PriceGrowth } from "@/lib/price-growth";
 import { formatPrice } from "@/lib/format";
 import { useSiteT } from "@/components/site/link";
 import { formatNumber, type Locale } from "@/lib/i18n/locales";
@@ -74,11 +74,12 @@ export function PriceGrowthSection({ growth, currency }: { growth: PriceGrowth; 
     unit: r.unit, base: Math.min(r.before, r.now), gain: Math.max(r.gain, 0),
     from: short(r.before), to: short(r.now), pct: pct(r.growth),
     sub: r.gain > 0 ? `${short(r.gain)} ${g.gainWord}` : null,
-    aria: `${r.unit}: ${before} ${price(r.before)}, ${now} ${price(r.now)}, ${pct(r.growth)}`,
+    stock: r.available ?? null,
+    aria: `${r.unit}: ${before} ${price(r.before)}, ${now} ${price(r.now)}, ${pct(r.growth)}${r.available != null ? `, ${availabilityLabel(r.available, locale)}` : ""}`,
   }));
   const paidItems: CompareItem[] = paidRows.map((r) => ({
     unit: r.unit, base: r.paid!, gain: Math.max(r.gain, 0),
-    from: short(r.paid!), to: short(r.gain), pct: pct(r.paidReturn!), sub: null,
+    from: short(r.paid!), to: short(r.gain), pct: pct(r.paidReturn!), sub: null, stock: null,
     aria: `${r.unit}: ${g.paidSoFar} ${price(r.paid)}, ${g.gain} ${price(r.gain)}, ${pct(r.paidReturn!)} ${g.onMoneyPaid}`,
   }));
 
@@ -196,7 +197,7 @@ function Chart({ title, sub, keys, children }: { title: string; sub?: string; ke
   );
 }
 
-type CompareItem = { unit: string; base: number; gain: number; from: string; to: string; pct: string; sub: string | null; aria: string };
+type CompareItem = { unit: string; base: number; gain: number; from: string; to: string; pct: string; sub: string | null; stock: number | null; aria: string };
 
 /**
  * One row per unit type, read at a glance: the starting amount and what it became side by side
@@ -216,7 +217,16 @@ function CompareRows({ items, heads, currency, locale }: { items: CompareItem[];
       <ul ref={ref} data-phase={phase} className="pg-chart flex flex-col">
         {items.map((it, i) => (
           <li key={it.unit} className="pg-cmp" style={{ "--i": i } as React.CSSProperties} aria-label={it.aria}>
-            <span className="pg-label font-semibold">{it.unit}</span>
+            <span className="pg-label flex flex-col items-start gap-1">
+              <span className="font-semibold">{it.unit}</span>
+              {/* Units for sale of this type, as the agent entered them: "Available: 4" / "Sold out". */}
+              {it.stock != null && (
+                <span aria-hidden className={`inline-flex items-center gap-1.5 text-[0.8rem] font-medium ${it.stock ? "text-foreground" : "text-muted-foreground"}`}>
+                  {it.stock > 0 && <span className="h-1.5 w-1.5 rounded-full bg-primary" />}
+                  {availabilityLabel(it.stock, locale)}
+                </span>
+              )}
+            </span>
             <span className="pg-nums" aria-hidden>
               <span className="pg-was">{it.from}</span>
               <Arrow className="pg-arrow" size={16} strokeWidth={2.25} />

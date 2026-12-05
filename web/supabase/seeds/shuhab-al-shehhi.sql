@@ -72,6 +72,7 @@ insert into public.projects (id, tenant_id, title, title_ar, developer, develope
   payment_plan, payment_plan_ar, roi, roi_ar, description, description_ar, amenities, amenities_ar, images,
   brochure_url, price_growth, for_sale, featured, sort) values
 
+-- available counts on all three projects are DEMO numbers (user's request, local demo only); no public per-type counts exist.
 -- 1. Sei Saadiyat — https://www.aldar.com/properties/en/seisaadiyat (Arabic name from /properties/ar/seisaadiyat).
 --    Aldar's page shows no figures in text; figures from Property Finder's project page
 --    (https://www.propertyfinder.ae/en/new-projects/aldar-properties-pjsc/sei-saadiyat):
@@ -94,13 +95,13 @@ insert into public.projects (id, tenant_id, title, title_ar, developer, develope
  '{"https://asset.aldar.com/damascus/launch/mp-seisaadiyat/sei_saadiyat_showcase_slide_4_desktop.webp","https://asset.aldar.com/damascus/launch/mp-seisaadiyat/sei_saadiyat_showcase_slide_2_desktop.webp","https://asset.aldar.com/damascus/launch/mp-seisaadiyat/sei_saadiyat_specification_slide_2_desktop.webp","https://asset.aldar.com/damascus/launch/mp-seisaadiyat/sei_saadiyat_properties_carousel_1.webp"}',
  null,
  '{"label":"Sei Saadiyat","label_ar":"ساي السعديات","beforeLabel":"Launch","beforeLabel_ar":"الإطلاق","nowLabel":"Today","nowLabel_ar":"اليوم",
-   "note":"DEMO FIGURES: today’s prices are illustrative for this demo site, not actual prices. Launch: published starting prices",
-   "note_ar":"أرقام تجريبية: أسعار اليوم توضيحية لهذا الموقع التجريبي وليست أسعاراً فعلية. الإطلاق: أسعار البداية المنشورة",
+   "note":"DEMO FIGURES: today’s prices and units available are illustrative for this demo site, not actual prices. Launch: published starting prices",
+   "note_ar":"أرقام تجريبية: أسعار اليوم والوحدات المتاحة توضيحية لهذا الموقع التجريبي وليست أسعاراً فعلية. الإطلاق: أسعار البداية المنشورة",
    "units":[
-    {"unit":"1 BR","unit_ar":"غرفة نوم","before":3000000,"now":3360000},
-    {"unit":"2 BR","unit_ar":"غرفتا نوم","before":4500000,"now":5180000},
-    {"unit":"2 BR duplex","unit_ar":"دوبلكس بغرفتين","before":7500000,"now":8250000},
-    {"unit":"3 BR","unit_ar":"3 غرف نوم","before":8400000,"now":9490000}]}',
+    {"unit":"1 BR","unit_ar":"غرفة نوم","before":3000000,"now":3360000,"available":6},
+    {"unit":"2 BR","unit_ar":"غرفتا نوم","before":4500000,"now":5180000,"available":4},
+    {"unit":"2 BR duplex","unit_ar":"دوبلكس بغرفتين","before":7500000,"now":8250000,"available":2},
+    {"unit":"3 BR","unit_ar":"3 غرف نوم","before":8400000,"now":9490000,"available":3}]}',
  true, true, 0),
 
 -- 2. Tara Park — https://www.modon.com/real-estate/tara-park (Factsheet + FAQ).
@@ -127,12 +128,12 @@ insert into public.projects (id, tenant_id, title, title_ar, developer, develope
  '{"https://www.modon.com/images/modoncorporatelibraries/real-estate/tara-a/hero_image_nightlight_1080x600.jpg?sfvrsn=96a477e_1","https://www.modon.com/images/modoncorporatelibraries/real-estate/tara-a/gallery/exterior/tara-park-swimming-pool-view.jpg?sfvrsn=c1c16395_5","https://www.modon.com/images/modoncorporatelibraries/real-estate/tara-a/gallery/interior/tara-park-lobby.jpg?sfvrsn=4065ea95_1"}',
  null,
  '{"label":"Tara Park","label_ar":"تارا بارك","beforeLabel":"Launch","beforeLabel_ar":"الإطلاق","nowLabel":"Today","nowLabel_ar":"اليوم",
-   "note":"DEMO FIGURES: today’s prices are illustrative for this demo site, not actual prices. Launch: published starting prices",
-   "note_ar":"أرقام تجريبية: أسعار اليوم توضيحية لهذا الموقع التجريبي وليست أسعاراً فعلية. الإطلاق: أسعار البداية المنشورة",
+   "note":"DEMO FIGURES: today’s prices and units available are illustrative for this demo site, not actual prices. Launch: published starting prices",
+   "note_ar":"أرقام تجريبية: أسعار اليوم والوحدات المتاحة توضيحية لهذا الموقع التجريبي وليست أسعاراً فعلية. الإطلاق: أسعار البداية المنشورة",
    "units":[
-    {"unit":"1 BR","unit_ar":"غرفة نوم","size":"871 sq ft","size_ar":"871 قدم²","before":1600000,"now":1950000},
-    {"unit":"2 BR","unit_ar":"غرفتا نوم","size":"1,302 sq ft","size_ar":"1,302 قدم²","before":2600000,"now":3100000},
-    {"unit":"3 BR","unit_ar":"3 غرف نوم","size":"1,571 sq ft","size_ar":"1,571 قدم²","before":3600000,"now":4250000}]}',
+    {"unit":"1 BR","unit_ar":"غرفة نوم","size":"871 sq ft","size_ar":"871 قدم²","before":1600000,"now":1950000,"available":5},
+    {"unit":"2 BR","unit_ar":"غرفتا نوم","size":"1,302 sq ft","size_ar":"1,302 قدم²","before":2600000,"now":3100000,"available":3},
+    {"unit":"3 BR","unit_ar":"3 غرف نوم","size":"1,571 sq ft","size_ar":"1,571 قدم²","before":3600000,"now":4250000,"available":2}]}',
  true, true, 1),
 
 -- 3. Granada 2 — brochure https://bloomholding.com/application/files/7317/4496/5671/Granada_2_E-Brochure.pdf
@@ -156,13 +157,13 @@ insert into public.projects (id, tenant_id, title, title_ar, developer, develope
  '{"https://bloomholding.com/application/files/cache/thumbnails/ea2ff367e5eb84cba258cb7c8a477ff1.jpg","https://bloomholding.com/application/files/cache/thumbnails/f1e83b49df1e77bb4c3dcb34110309b0.jpg","https://bloomholding.com/application/files/cache/thumbnails/f82070562f3d513066c8ddc0a2f3d19f.webp"}',
  'https://bloomholding.com/application/files/7317/4496/5671/Granada_2_E-Brochure.pdf',
  '{"label":"Granada 2","label_ar":"جرانادا 2","beforeLabel":"Launch","beforeLabel_ar":"الإطلاق","nowLabel":"Today","nowLabel_ar":"اليوم",
-   "note":"Starting prices. Today: Bloom Holding Granada II pages, Dec 2026. Launch: studio from Bloom''s May 2025 launch release (AED 630,000 project starting price); 1–3 BR from Property Finder''s launch prices",
-   "note_ar":"أسعار البداية. اليوم: صفحات جرانادا 2 لدى بلوم القابضة، ديسمبر 2026. الإطلاق: الاستوديو من بيان الإطلاق لبلوم في مايو 2025 (سعر بداية المشروع 630,000 درهم)؛ والغرف 1–3 من أسعار الإطلاق في بروبرتي فايندر",
+   "note":"DEMO: units available are illustrative for this demo site. Starting prices. Today: Bloom Holding Granada II pages, Dec 2026. Launch: studio from Bloom''s May 2025 launch release (AED 630,000 project starting price); 1–3 BR from Property Finder''s launch prices",
+   "note_ar":"تجريبي: الوحدات المتاحة توضيحية لهذا الموقع التجريبي. أسعار البداية. اليوم: صفحات جرانادا 2 لدى بلوم القابضة، ديسمبر 2026. الإطلاق: الاستوديو من بيان الإطلاق لبلوم في مايو 2025 (سعر بداية المشروع 630,000 درهم)؛ والغرف 1–3 من أسعار الإطلاق في بروبرتي فايندر",
    "units":[
-    {"unit":"Studio","unit_ar":"استوديو","size":"from 366 sq ft","size_ar":"من 366 قدم²","before":630000,"now":720000},
-    {"unit":"1 BR","unit_ar":"غرفة نوم","size":"from 624 sq ft","size_ar":"من 624 قدم²","before":690000,"now":1120000},
-    {"unit":"2 BR","unit_ar":"غرفتا نوم","size":"from 1,065 sq ft","size_ar":"من 1,065 قدم²","before":990000,"now":1710000},
-    {"unit":"3 BR","unit_ar":"3 غرف نوم","size":"from 1,808 sq ft","size_ar":"من 1,808 قدم²","before":1800000,"now":2570000}]}',
+    {"unit":"Studio","unit_ar":"استوديو","size":"from 366 sq ft","size_ar":"من 366 قدم²","before":630000,"now":720000,"available":4},
+    {"unit":"1 BR","unit_ar":"غرفة نوم","size":"from 624 sq ft","size_ar":"من 624 قدم²","before":690000,"now":1120000,"available":6},
+    {"unit":"2 BR","unit_ar":"غرفتا نوم","size":"from 1,065 sq ft","size_ar":"من 1,065 قدم²","before":990000,"now":1710000,"available":3},
+    {"unit":"3 BR","unit_ar":"3 غرف نوم","size":"from 1,808 sq ft","size_ar":"من 1,808 قدم²","before":1800000,"now":2570000,"available":2}]}',
  true, true, 2);
 
 commit;
