@@ -1,6 +1,8 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Faq, Project, Tenant } from "../types";
+import type { Faq, Project, PublicDeal, Tenant } from "../types";
+import { dealsSummary, dealTotals, TRACK_RECORD_PATH } from "../deals";
+import { pct } from "../price-growth";
 import { PROJECT_COLUMNS } from "../types";
 import { growthSummary } from "../price-growth";
 import { formatPrice } from "../format";
@@ -59,6 +61,15 @@ export async function loadCatalogue(db: SupabaseClient, tenantId: string, limit 
   return (data ?? []) as Project[];
 }
 
+/**
+ * Finished deals the site shows, read through public_deals() whatever client is passed in: the
+ * concierge must only ever know what a visitor can already see, never client names or hidden prices.
+ */
+export async function loadDeals(db: SupabaseClient, tenantId: string) {
+  const { data } = await db.rpc("public_deals", { t: tenantId });
+  return (data ?? []) as PublicDeal[];
+}
+
 /** FAQ + knowledge snippets relevant to the latest question. */
 export async function retrieveSnippets(db: SupabaseClient, tenantId: string, question: string) {
   const q = toTsQuery(question);
@@ -77,7 +88,13 @@ export async function retrieveSnippets(db: SupabaseClient, tenantId: string, que
 }
 
 /** `tenant` is the stored row, with both languages; `locale` is the language of the visitor's page. */
-export function buildInstructions(tenant: Tenant, catalogue: Project[], snippets: string[], locale: Locale = "en") {
+export function buildInstructions(tenant: Tenant, catalogue: Project[], snippets: string[], locale: Locale = "en", deals: PublicDeal[] = []) {
+  const totals = dealTotals(deals);
+  const trackRecord = deals.length
+    ? `\n## Track record (${totals.count} finished deals shown on the site${totals.average != null ? `, average buyer's gain ${pct(totals.average)}` : ""})
+These are past sales through this business. Each is marked AVAILABLE TO BUY or AVAILABLE FOR RENT; offer one when a visitor is looking to buy or rent a unit like it, link the deal's page, and suggest leaving their details for the price or rent and a viewing. Quote the figures only as given when a visitor asks about results, past deals or what earlier buyers gained, and link the page as [listings](${TRACK_RECORD_PATH}). Values are the business's own figures; past gains do not guarantee future returns. Never guess a price that is not listed, and never name a buyer.
+${dealsSummary(deals).join("\n")}\n`
+    : "";
   const ai = tenant.ai_config ?? {};
   const c = tenant.contact ?? {};
   const ar = locale === "ar";
@@ -104,5 +121,5 @@ ${[c.phone && `Phone: ${c.phone}`, c.email && `Email: ${c.email}`, c.whatsapp &&
 
 ## Inventory (${catalogue.length} published projects)
 ${catalogue.map(projectSummary).join("\n") || "No projects published yet."}
-${snippets.length ? `\n## Relevant FAQ & notes\n${snippets.join("\n\n")}` : ""}`;
+${trackRecord}${snippets.length ? `\n## Relevant FAQ & notes\n${snippets.join("\n\n")}` : ""}`;
 }

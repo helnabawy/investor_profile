@@ -13,7 +13,7 @@ import { getTenantBySite, tenantPlan } from "@/lib/tenant";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { resolveModels } from "@/lib/ai/config";
 import { fallbackModel } from "@/lib/ai/fallback";
-import { buildInstructions, loadCatalogue, retrieveSnippets } from "@/lib/ai/knowledge";
+import { buildInstructions, loadCatalogue, loadDeals, retrieveSnippets } from "@/lib/ai/knowledge";
 import { chatTools } from "@/lib/ai/tools";
 import { clientHash, LIMITS, minutesAgo } from "@/lib/rate-limit";
 import { corsFor, preflight } from "@/lib/cors";
@@ -83,10 +83,11 @@ export async function POST(req: Request) {
   const models = resolveModels(tenant.ai_config ?? {});
   if (!models.length) return json(503, "No AI provider configured. Set GOOGLE_GENERATIVE_AI_API_KEY, GROQ_API_KEY, OPENROUTER_API_KEY or ANTHROPIC_API_KEY.", cors);
 
-  const [{ data: past }, catalogue, snippets] = await Promise.all([
+  const [{ data: past }, catalogue, snippets, deals] = await Promise.all([
     db.from("chat_messages").select("role,content").eq("session_id", sessionId).order("created_at", { ascending: false }).limit(MAX_HISTORY - 1),
     loadCatalogue(db, tenant.id),
     retrieveSnippets(db, tenant.id, lastText),
+    loadDeals(db, tenant.id),
   ]);
   const history: ModelMessage[] = [
     ...((past ?? []) as { role: "user" | "assistant"; content: string }[]).reverse().map((m) => ({ role: m.role, content: m.content })),
@@ -96,7 +97,7 @@ export async function POST(req: Request) {
 
   const result = streamText({
     model: fallbackModel(models.map((m) => m.model as LanguageModelV4)),
-    instructions: buildInstructions(tenant, catalogue, snippets, locale),
+    instructions: buildInstructions(tenant, catalogue, snippets, locale, deals),
     messages: history,
     tools: chatTools(db, tenant, sessionId, locale),
     stopWhen: isStepCount(4),

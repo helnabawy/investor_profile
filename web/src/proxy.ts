@@ -22,16 +22,18 @@ export async function proxy(req: NextRequest) {
   const hostSite = siteForHost(req.headers.get("host") ?? ROOT);
   const isAppPath = APP_PATHS.some((p) => pathname === p || pathname.startsWith(p + "/")) || (!hostSite && PLATFORM_PAGES.includes(pathname));
 
-  // Path routing (root domain is a *.vercel.app address, which cannot have subdomains):
+  // A tenant's site under a path on the platform's own host:
   //   /s/<slug>/…      a tenant's pages, served as they are, with links kept under /s/<slug>
   //   /s/<slug>/ar/…   the same pages in Arabic (/en/… in English when Arabic is the site default)
   //   /s/<slug>/api/…  that tenant's chat, contact form and preview, handled as /api/… for the site
-  // A *.vercel.app host keeps serving /s/<slug> after the platform moves to a real domain, so links
-  // shared before the move still open.
+  // This form works on every platform host, whether or not sites also have subdomains: the pages
+  // under /s/<slug> are reachable there anyway, and without the handling below they would open with
+  // links, API calls and the language prefix all pointing outside the site.
   //   /<slug>/…        the same, without the "/s", on a real root domain with NEXT_PUBLIC_PATH_ROUTING=1
+  // (a *.vercel.app address cannot have subdomains, so there /s/<slug> is the only form).
   const onVercelHost = (req.headers.get("host") ?? "").toLowerCase().endsWith(".vercel.app");
   const pathMode = (pathRouting || onVercelHost) && !hostSite;
-  const viaPath = pathMode ? pathname.match(/^\/s\/([a-z0-9-]+)(\/.*)?$/) : null;
+  const viaPath = !hostSite ? pathname.match(/^\/s\/([a-z0-9-]+)(\/.*)?$/) : null;
   const viaBare = pathMode && !viaPath && !isAppPath && !onVercelHost
     ? pathname.match(/^\/([a-z0-9-]+)(\/.*)?$/)
     : null;

@@ -20,7 +20,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
   // eslint-disable-next-line react-hooks/purity -- per-request server render
   const since = new Date(Date.now() - 30 * 86_400_000).toISOString();
   const count = { count: "exact", head: true } as const;
-  const [projects, published, leads, chatLeads, chats, waiting, faqs, notes, pages] = await Promise.all([
+  const [projects, published, leads, chatLeads, chats, waiting, faqs, notes, pages, deals] = await Promise.all([
     db.from("projects").select("id", count).eq("tenant_id", tenant.id),
     db.from("projects").select("id", count).eq("tenant_id", tenant.id).eq("published", true),
     db.from("leads").select("id", count).eq("tenant_id", tenant.id).gte("created_at", since),
@@ -30,6 +30,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
     db.from("faqs").select("id", count).eq("tenant_id", tenant.id),
     db.from("knowledge").select("id", count).eq("tenant_id", tenant.id),
     db.from("pages").select("id", count).eq("tenant_id", tenant.id),
+    db.from("deals").select("id", count).eq("tenant_id", tenant.id).gte("closed_on", since.slice(0, 10)),
   ]);
   const providers = availableProviders();
   const url = siteUrl(tenant);
@@ -51,6 +52,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
     [o.statLeads, leads.count ?? 0],
     [o.statChats, chats.count ?? 0],
     [o.statChatLeads, chatLeads.count ?? 0],
+    [o.statDeals, deals.count ?? 0],
     [t.ai.publishedProjects, published.count ?? 0],
   ];
 
