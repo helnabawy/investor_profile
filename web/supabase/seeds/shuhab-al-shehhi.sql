@@ -101,14 +101,15 @@ insert into public.projects (id, tenant_id, title, title_ar, developer, develope
     {"unit":"2 BR","unit_ar":"غرفتا نوم","before":4500000,"now":5180000},
     {"unit":"2 BR duplex","unit_ar":"دوبلكس بغرفتين","before":7500000,"now":8250000},
     {"unit":"3 BR","unit_ar":"3 غرف نوم","before":8400000,"now":9490000}]}',
- false, true, 0),
+ true, true, 0),
 
 -- 2. Tara Park — https://www.modon.com/real-estate/tara-park (Factsheet + FAQ).
 --    Factsheet averages: 1 BR 81–103 sqm, avg 1.68m; 2 BR 120–214 sqm, avg 2.68m; 3 BR 186–238 sqm, avg 3.68m.
 --    Payment 40/60 (5% booking, 35% staggered, 60% on completion). Handover Q2 2030.
 --    price_from 1,600,000: Property Finder launch price, 1 BR from 1.6M
 --    (https://www.propertyfinder.ae/en/new-projects/modon-properties/tara-park); Modon publishes averages only.
---    Sold out: Modon release, 29 Apr 2026 (834 apartments in six towers, nearing AED 2bn in sales).
+--    Developer sell-out: Modon release, 29 Apr 2026 (834 apartments, six towers, nearing AED 2bn). Status stays
+--    off-plan and for_sale = true for resale units (Property Finder: 41 resale properties; Dubizzle 2 BR asks).
 --    PLACEHOLDER roi: no yield published.
 --    price_growth: launch = real Property Finder "from" prices (1 BR 1.6M / 871 sq ft, 2 BR 2.6M / 1,302, 3 BR 3.6M / 1,571).
 --    TODAY = DEMO FIGURES (+18–22%), invented for the demo site at the user's request and labelled as demo on the
@@ -116,7 +117,7 @@ insert into public.projects (id, tenant_id, title, title_ar, developer, develope
 --    Replace before any real publishing.
 ('5c0ab000-0000-4000-8000-000000000102', '5c0ab000-0000-4000-8000-000000000001', 'Tara Park', 'تارا بارك', 'Modon', 'مدن',
  'Reem Island', 'جزيرة الريم', 'Abu Dhabi', 'أبوظبي',
- 'Apartment', 'شقة', 'sold-out', '1, 2, 3', '1، 2، 3', 1600000, 'AED', 'Q2 2030', 'الربع الثاني 2030',
+ 'Apartment', 'شقة', 'off-plan', '1, 2, 3', '1، 2، 3', 1600000, 'AED', 'Q2 2030', 'الربع الثاني 2030',
  '40/60: 5% on booking, 35% during construction, 60% on completion', '40/60: ‏5% عند الحجز، و35% خلال الإنشاء، و60% عند الإنجاز',
  null, null,
  'Modon''s apartments on Reem Island, directly opposite Reem Mall, set around landscaped podiums with garden views; 5 minutes from Downtown Abu Dhabi and ADGM. Average prices from Modon: 1 BR (81–103 sqm) AED 1.68M, 2 BR (120–214 sqm) AED 2.68M, 3 BR (186–238 sqm) AED 3.68M. Freehold. Modon announced the sell-out in April 2026; ask about resale units.',
@@ -132,7 +133,7 @@ insert into public.projects (id, tenant_id, title, title_ar, developer, develope
     {"unit":"1 BR","unit_ar":"غرفة نوم","size":"871 sq ft","size_ar":"871 قدم²","before":1600000,"now":1950000},
     {"unit":"2 BR","unit_ar":"غرفتا نوم","size":"1,302 sq ft","size_ar":"1,302 قدم²","before":2600000,"now":3100000},
     {"unit":"3 BR","unit_ar":"3 غرف نوم","size":"1,571 sq ft","size_ar":"1,571 قدم²","before":3600000,"now":4250000}]}',
- false, true, 1),
+ true, true, 1),
 
 -- 3. Granada 2 — brochure https://bloomholding.com/application/files/7317/4496/5671/Granada_2_E-Brochure.pdf
 --    (floor plans; sizes = total sellable area incl. max terrace). The brochure has no prices.
@@ -162,6 +163,6 @@ insert into public.projects (id, tenant_id, title, title_ar, developer, develope
     {"unit":"1 BR","unit_ar":"غرفة نوم","size":"from 624 sq ft","size_ar":"من 624 قدم²","before":690000,"now":1120000},
     {"unit":"2 BR","unit_ar":"غرفتا نوم","size":"from 1,065 sq ft","size_ar":"من 1,065 قدم²","before":990000,"now":1710000},
     {"unit":"3 BR","unit_ar":"3 غرف نوم","size":"from 1,808 sq ft","size_ar":"من 1,808 قدم²","before":1800000,"now":2570000}]}',
- false, true, 2);
+ true, true, 2);
 
 commit;
