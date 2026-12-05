@@ -107,6 +107,7 @@ Authentication → **Emails → SMTP Settings**: Supabase's built-in mailer only
 2. Set **Root Directory** to `web`. This is required, because the app is not at the repo root.
 3. Leave Framework (Next.js), Install command and Build command at their defaults. Vercel detects pnpm from `pnpm-lock.yaml`, and the build command stays `pnpm build`.
 4. Don't deploy yet. Add the environment variables first (step 3), or the first build will have no Supabase URL baked in.
+5. Functions run in the region set in `web/vercel.json` (`sin1`, Singapore, next to the production Supabase project in `ap-southeast-1`). Every page and the chat read from Supabase several times per request, so keep this region the same as, or close to, the database's. If you move the database, change it here too.
 
 Under Settings → Git, keep **Production Branch** = `main`.
 
