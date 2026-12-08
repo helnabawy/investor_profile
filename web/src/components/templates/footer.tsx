@@ -1,6 +1,7 @@
 import Link from "@/components/site/link";
 import type { Contact, NavItem } from "@/lib/types";
 import { siteT } from "@/lib/i18n/server";
+import { LinkedText } from "@/components/site/linked-text";
 
 /** Compact footer shared by the Horizon, Ledger, Atelier and Foyer templates. */
 export async function TemplateFooter({ name, tagline, contact, nav, poweredBy }: { name: string; tagline: string | null; contact: Contact; nav: NavItem[]; poweredBy: boolean }) {
@@ -12,7 +13,7 @@ export async function TemplateFooter({ name, tagline, contact, nav, poweredBy }:
         <div className="flex max-w-sm flex-col gap-1">
           <p className="font-heading text-xl">{name}</p>
           {tagline && <p className="text-muted-foreground">{tagline}</p>}
-          {details && <p className="mt-2 text-[0.95rem] text-muted-foreground">{details}</p>}
+          {details && <p className="mt-2 text-[0.95rem] text-muted-foreground"><LinkedText text={details} /></p>}
         </div>
         <nav aria-label={t.common.footerNav} className="flex flex-col">
           {nav.map((n) => <Link key={n.href} href={n.href} className="t-nav flex min-h-10 items-center">{n.label}</Link>)}

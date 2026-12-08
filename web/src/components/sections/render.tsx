@@ -16,6 +16,7 @@ import { Backdrop } from "../lounge/backdrop";
 import { templateSection } from "../templates/sections";
 import { siteT } from "@/lib/i18n/server";
 import { resized } from "@/lib/image";
+import { LinkedText, soleUrl } from "@/components/site/linked-text";
 
 type P = Record<string, unknown>;
 const str = (v: unknown) => (typeof v === "string" ? v : "");
@@ -442,7 +443,7 @@ async function SectionView({ s, tenant, layout, index, next }: { s: Section; ten
           ct.email && { icon: Mail, label: c.email, value: ct.email, href: `mailto:${ct.email}`, ltr: true },
           ct.phone && { icon: Phone, label: c.phone, value: ct.phone, href: `tel:${ct.phone.replace(/\s/g, "")}`, ltr: true },
           wa && { icon: MessageCircle, label: c.whatsapp, value: c.chatWith(tenant.name.split(" ")[0]), href: wa },
-          ct.address && { icon: MapPin, label: c.office, value: ct.address },
+          ct.address && { icon: MapPin, label: c.office, value: ct.address, href: soleUrl(ct.address), ltr: !!soleUrl(ct.address) },
           ct.hours && { icon: Clock, label: c.hours, value: ct.hours },
         ].filter(Boolean) as { icon: typeof Mail; label: string; value: string; href?: string; ltr?: boolean }[];
         return (
@@ -458,9 +459,9 @@ async function SectionView({ s, tenant, layout, index, next }: { s: Section; ten
                   const body = (
                     <>
                       <Icon size={20} strokeWidth={1.5} className="mt-0.5 shrink-0 text-[var(--lounge-accent)]" aria-hidden />
-                      <span>
+                      <span className="min-w-0">
                         <span className="block font-heading text-[1.05rem]">{label}</span>
-                        <span className="muted font-ui mt-1 block whitespace-pre-line text-[0.92rem]">{ltr ? <bdi dir="ltr">{value}</bdi> : value}</span>
+                        <span className="muted font-ui mt-1 block whitespace-pre-line text-[0.92rem]">{ltr ? <bdi dir="ltr" className="[overflow-wrap:anywhere]">{value}</bdi> : href ? value : <LinkedText text={value} />}</span>
                       </span>
                     </>
                   );
@@ -511,7 +512,7 @@ async function SectionView({ s, tenant, layout, index, next }: { s: Section; ten
             )}
             {(ct.address || ct.hours) && (
               <dl className="flex flex-wrap gap-x-12 gap-y-4 border-t pt-5">
-                {ct.address && <div><dt className="c-label">{c.office}</dt><dd className="font-medium">{ct.address}</dd></div>}
+                {ct.address && <div><dt className="c-label">{c.office}</dt><dd className="font-medium"><LinkedText text={ct.address} /></dd></div>}
                 {ct.hours && <div><dt className="c-label">{c.hours}</dt><dd className="font-medium">{ct.hours}</dd></div>}
               </dl>
             )}

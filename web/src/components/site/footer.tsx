@@ -1,6 +1,7 @@
 import Link from "@/components/site/link";
 import type { Contact, NavItem } from "@/lib/types";
 import { siteT } from "@/lib/i18n/server";
+import { LinkedText } from "@/components/site/linked-text";
 
 export async function SiteFooter({ name, tagline, contact, nav, poweredBy }: { name: string; tagline: string | null; contact: Contact; nav: NavItem[]; poweredBy: boolean }) {
   const { t } = await siteT();
@@ -21,7 +22,7 @@ export async function SiteFooter({ name, tagline, contact, nav, poweredBy }: { n
           <p className="mb-2 text-sm font-semibold text-foreground">{t.common.contact}</p>
           {contact.phone && <a href={`tel:${contact.phone.replace(/\s/g, "")}`} className="flex min-h-10 items-center hover:text-primary"><bdi dir="ltr">{contact.phone}</bdi></a>}
           {contact.email && <a href={`mailto:${contact.email}`} className="flex min-h-10 items-center hover:text-primary"><bdi dir="ltr">{contact.email}</bdi></a>}
-          {contact.address && <p className="py-2">{contact.address}</p>}
+          {contact.address && <p className="py-2"><LinkedText text={contact.address} /></p>}
           {contact.hours && <p className="py-2">{contact.hours}</p>}
         </div>
       </div>

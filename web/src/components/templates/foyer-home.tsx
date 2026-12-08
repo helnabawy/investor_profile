@@ -8,6 +8,7 @@ import { formatPrice, whatsappLink } from "@/lib/format";
 import { statusLabel } from "../site/project-card";
 import { TemplateAsk } from "./ask";
 import { resized } from "@/lib/image";
+import { LinkedText } from "@/components/site/linked-text";
 
 type Tab = "projects" | "questions" | "contact";
 
@@ -136,7 +137,7 @@ export function FoyerHome({ name, tagline, title, subtitle, image, projects, faq
                     <ArrowRight size={18} className="rtl:-scale-x-100" aria-hidden />
                   </a>
                 ))}
-                <p className="mt-auto border-t pt-3.5 text-[0.95rem] text-muted-foreground">{[contact.address, contact.hours].filter(Boolean).join(" · ") || t.foyer.replyHours}</p>
+                <p className="mt-auto border-t pt-3.5 text-[0.95rem] text-muted-foreground"><LinkedText text={[contact.address, contact.hours].filter(Boolean).join(" · ") || t.foyer.replyHours} /></p>
               </>
             )}
           </div>
