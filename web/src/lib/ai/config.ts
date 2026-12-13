@@ -29,7 +29,7 @@ export type ProviderId = "google" | "groq" | "openrouter" | "anthropic";
 
 export const PROVIDERS: Record<ProviderId, { label: string; envKey: string; defaultModel: string; note: string }> = {
   google: { label: "Google Gemini", envKey: "GOOGLE_GENERATIVE_AI_API_KEY", defaultModel: "gemini-flash-latest", note: "Free tier available" },
-  groq: { label: "Groq (Llama / open models)", envKey: "GROQ_API_KEY", defaultModel: "llama-3.3-70b-versatile", note: "Free tier, very fast" },
+  groq: { label: "Groq (Llama / open models)", envKey: "GROQ_API_KEY", defaultModel: "openai/gpt-oss-20b", note: "Free tier, fastest" },
   openrouter: { label: "OpenRouter", envKey: "OPENROUTER_API_KEY", defaultModel: "meta-llama/llama-3.3-70b-instruct", note: "Many cheap & free models" },
   anthropic: { label: "Anthropic Claude", envKey: "ANTHROPIC_API_KEY", defaultModel: "claude-haiku-5-5", note: "Low cost, highest quality" },
 };
@@ -81,4 +81,4 @@ export function resolveModels(cfg: AiConfig) {
 }
 
 /** Lighter model tried on the same provider key before moving to the next provider. */
-const SAME_KEY_BACKUP: Partial<Record<ProviderId, string>> = { google: "gemini-flash-lite-latest" };
+const SAME_KEY_BACKUP: Partial<Record<ProviderId, string>> = { google: "gemini-flash-lite-latest", groq: "openai/gpt-oss-120b" };

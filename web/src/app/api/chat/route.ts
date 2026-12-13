@@ -115,8 +115,8 @@ export async function POST(req: Request) {
     temperature: tenant.ai_config?.temperature ?? 0.4,
     maxOutputTokens: 600,
     // Claude thinks before answering by default (medium effort on Haiku 5.5), which makes a chat reply
-    // wait several seconds. Short concierge answers don't need it. Other providers ignore this.
-    providerOptions: { anthropic: { effort: "low" } },
+    // wait several seconds. Short concierge answers don't need it. Groq's gpt-oss models reason too.
+    providerOptions: { anthropic: { effort: "low" }, groq: { reasoningEffort: "low" } },
     onEnd: async ({ text }) => {
       await savedQuestion;
       if (!text?.trim()) return;
@@ -157,7 +157,7 @@ function visitorError(error: unknown, locale: Locale) {
   if (e?.statusCode === 429 || /429|quota|rate.?limit|resource.?exhausted/i.test(text)) return m.usageLimit;
   if (e?.statusCode === 503 || /overload|unavailable|503|high demand|try again later/i.test(text)) return m.veryBusy;
   if (/timeout|timed out|abort|no output within/i.test(text)) return m.timeout;
-  if (e?.statusCode === 400 || e?.statusCode === 401 || e?.statusCode === 403 || /api key|permission|not found/i.test(text)) return m.notAvailable;
+  if (e?.statusCode === 400 || e?.statusCode === 401 || e?.statusCode === 403 || e?.statusCode === 404 || /api key|permission|not found|does not exist/i.test(text)) return m.notAvailable;
   return m.couldNotAnswer;
 }
 
