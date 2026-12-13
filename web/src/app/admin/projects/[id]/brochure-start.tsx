@@ -85,9 +85,10 @@ export function BrochureStart({ tenantId }: { tenantId: string }) {
   const card = (
     <section className="a-card flex flex-col gap-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0 flex-1">
-          <h2 className="flex items-center gap-2 text-[1.05rem] font-semibold">
-            <FileText size={18} aria-hidden /> {b.title} <span className="a-muted text-sm font-normal">· {b.optional}</span>
+        <div className="min-w-0 flex-[1_1_280px]">
+          <h2 className="flex items-start gap-2 text-[1.05rem] font-semibold">
+            <FileText size={18} className="mt-[0.2em] shrink-0" aria-hidden />
+            <span>{b.title} <span className="a-muted whitespace-nowrap text-sm font-normal">· {b.optional}</span></span>
           </h2>
           <p className="a-muted text-sm">{b.hint}</p>
         </div>
