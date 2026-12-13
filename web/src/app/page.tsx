@@ -123,8 +123,7 @@ export default async function Landing() {
             <div style={D(0.2)} className="p-in flex flex-col gap-5">
               <p className="max-w-[46ch] text-[1.15rem] text-ink-2">Show your portfolio clearly, answer buyers instantly, and turn every conversation into a lead. No web team needed.</p>
               <div className="flex flex-wrap gap-2.5">
-                <Link href="/signup" className="a-btn a-btn-primary !min-h-[52px] !rounded-full !px-7 !text-[1.05rem]">Start free <ArrowRight size={18} aria-hidden /></Link>
-                <a href={demo} className="a-btn a-btn-ghost !min-h-[52px] !rounded-full !px-7 !text-[1.05rem]">See a live demo</a>
+                <Link href={demo} className="a-btn a-btn-primary !min-h-[52px] !rounded-full !px-7 !text-[1.05rem]">See a live demo<ArrowRight size={18} aria-hidden /></Link>
               </div>
               <p className="text-[0.95rem] text-ink-3">Set up in three steps. Your own subdomain or custom domain.</p>
             </div>
