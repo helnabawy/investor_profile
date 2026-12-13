@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { getAdmin } from "@/lib/admin/context";
 import { ProjectForm } from "./project-form";
+import { BrochureStart } from "./brochure-start";
 import { PROJECT_COLUMNS, type Project } from "@/lib/types";
 import { PageTitle, UpgradeNote } from "@/components/admin/ui";
 import { tenantPlan } from "@/lib/tenant";
@@ -23,7 +24,7 @@ export default async function EditProject({ params }: { params: Promise<{ id: st
         );
       }
     }
-    return <ProjectForm tenantId={tenant.id} />;
+    return <BrochureStart tenantId={tenant.id} />;
   }
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const { data } = await db.from("projects").select(PROJECT_COLUMNS).eq("id", id).eq("tenant_id", tenant.id).maybeSingle();

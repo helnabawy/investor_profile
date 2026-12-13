@@ -20,13 +20,24 @@ function Card({ title, hint, children, className = "" }: { title: string; hint?:
   );
 }
 
-export function ProjectForm({ tenantId, project }: { tenantId: string; project?: Project }) {
+/**
+ * `draft` pre-fills a new project (from a brochure) without making it an edit. `incoming` adds photos to
+ * the form while it is open: each new array is appended once.
+ */
+export function ProjectForm({ tenantId, project, draft, incoming, notice }: {
+  tenantId: string; project?: Project; draft?: Partial<Project>; incoming?: string[]; notice?: React.ReactNode;
+}) {
   const [state, action] = useActionState(saveProject, null);
   const { t: d, locale } = useAdminT();
   const tp = d.project;
   const STATUS_LABEL = { "off-plan": tp.statusOffPlan, ready: tp.statusReady, "sold-out": tp.statusSoldOut } as const;
-  const p = project;
+  const p: Partial<Project> | undefined = project ?? draft;
   const [images, setImages] = useState<string[]>(p?.images ?? []);
+  const [seenIncoming, setSeenIncoming] = useState(incoming);
+  if (incoming !== seenIncoming) {
+    setSeenIncoming(incoming);
+    if (incoming?.length) setImages((cur) => [...cur, ...incoming.filter((u) => !cur.includes(u))]);
+  }
   const [brochure, setBrochure] = useState(p?.brochure_url ?? "");
   const [forSale, setForSale] = useState(p?.for_sale ?? false);
   // Mirrors the fields the buyer card and checklist read, so both update as the agent types.
@@ -59,12 +70,13 @@ export function ProjectForm({ tenantId, project }: { tenantId: string; project?:
             <Link href="/admin/projects" aria-label={tp.backToProjects} className="a-btn a-btn-ghost !w-11 !px-0"><ArrowLeft size={18} className="rtl:-scale-x-100" aria-hidden /></Link>
             <div className="min-w-0">
               <p className="a-muted text-sm">{tp.projects}</p>
-              <h1 className="truncate text-[1.4rem] font-semibold leading-tight tracking-[-0.02em]">{v.title || (p ? tp.untitled : tp.newProject)}</h1>
+              <h1 className="truncate text-[1.4rem] font-semibold leading-tight tracking-[-0.02em]">{v.title || (project ? tp.untitled : tp.newProject)}</h1>
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-3"><FormMessage state={state} /><TranslateButton /><SubmitButton>{p ? tp.save : tp.create}</SubmitButton></div>
+          <div className="flex flex-wrap items-center gap-3"><FormMessage state={state} /><TranslateButton /><SubmitButton>{project ? tp.save : tp.create}</SubmitButton></div>
         </div>
-        {p && <input type="hidden" name="id" value={p.id} />}
+        {notice}
+        {project && <input type="hidden" name="id" value={project.id} />}
         <input type="hidden" name="images" value={images.join("\n")} />
 
         <div className="flex flex-wrap items-start gap-6">
@@ -104,7 +116,7 @@ export function ProjectForm({ tenantId, project }: { tenantId: string; project?:
             <Card title={tp.descAmenities}>
               <BiInput name="description" label={tp.description} multiline rows={5} defaultValue={p?.description} defaultValueAr={p?.description_ar} />
               <BiInput name="amenities" label={tp.amenities} multiline rows={4} hint={tp.onePerLine}
-                defaultValue={p?.amenities.join("\n")} defaultValueAr={p?.amenities_ar?.join("\n")} />
+                defaultValue={p?.amenities?.join("\n")} defaultValueAr={p?.amenities_ar?.join("\n")} />
             </Card>
 
             <Card title={tp.photos} hint={tp.photosHint}>
@@ -196,8 +208,8 @@ export function ProjectForm({ tenantId, project }: { tenantId: string; project?:
           </div>
         </div>
       </form>
-      {p && (
-        <form action={deleteProject.bind(null, p.id)} onSubmit={(e) => { if (!window.confirm(tp.confirmDelete)) e.preventDefault(); }}>
+      {project && (
+        <form action={deleteProject.bind(null, project.id)} onSubmit={(e) => { if (!window.confirm(tp.confirmDelete)) e.preventDefault(); }}>
           <button className="a-btn a-btn-danger"><Trash2 size={15} aria-hidden /> {tp.deleteProject}</button>
         </form>
       )}

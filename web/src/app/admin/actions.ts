@@ -13,6 +13,8 @@ import { cleanPriceGrowth } from "@/lib/price-growth";
 import { adminT } from "@/lib/i18n/admin-server";
 import { isLocale, type Locale } from "@/lib/i18n/locales";
 import { translateToArabic, TRANSLATE_LIMITS } from "@/lib/ai/translate";
+import { BROCHURE_MAX_CHARS, extractProjectFromBrochure } from "@/lib/ai/brochure";
+import type { Project } from "@/lib/types";
 import { checkWebhookUrl, sendWebhook } from "@/lib/webhooks";
 import { checkRow, MAX_IMPORT_ROWS } from "@/lib/project-import";
 import { cleanDeal, TRACK_RECORD_PATH } from "@/lib/deals";
@@ -65,6 +67,26 @@ export async function translateFields(texts: Record<string, string>): Promise<{ 
     return { ok: true, map: await translateToArabic(tenant.ai_config ?? {}, Object.fromEntries(entries)) };
   } catch (e) {
     console.error("[translate]", e);
+    return { ok: false, error: (e as Error)?.message === "no-provider" ? "no-provider" : "failed" };
+  }
+}
+
+// ───────────── Project from a brochure ─────────────
+const brochureCalls = new Map<string, number[]>();
+
+/** Fills a new project from a brochure's text (read in the browser; the PDF is never sent). Nothing is saved. */
+export async function extractBrochure(text: string): Promise<{ ok: boolean; project?: Partial<Project>; error?: "no-provider" | "too-much" | "empty" | "rate" | "failed" }> {
+  const { tenant } = await getAdmin();
+  if (typeof text !== "string" || text.trim().length < 40) return { ok: false, error: "empty" };
+  if (text.length > BROCHURE_MAX_CHARS) return { ok: false, error: "too-much" };
+  const now = Date.now();
+  const recent = (brochureCalls.get(tenant.id) ?? []).filter((t) => now - t < 60_000);
+  if (recent.length >= 5) return { ok: false, error: "rate" };
+  brochureCalls.set(tenant.id, [...recent, now]);
+  try {
+    return { ok: true, project: await extractProjectFromBrochure(tenant.ai_config ?? {}, text) };
+  } catch (e) {
+    console.error("[brochure]", e);
     return { ok: false, error: (e as Error)?.message === "no-provider" ? "no-provider" : "failed" };
   }
 }
