@@ -48,7 +48,8 @@ export function LandingNav({ demoUrl, signedIn = false }: { demoUrl: string; sig
           <span className="max-sm:hidden">
             {signedIn
               ? <Link href="/admin" className="a-btn a-btn-primary">Dashboard</Link>
-              : <Link href="/signup" className="a-btn a-btn-primary">Create your site</Link>}
+              : <div></div>
+            }
           </span>
           <button
             type="button"
