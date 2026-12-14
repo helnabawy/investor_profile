@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { jsonLd, requestOrigin } from "@/lib/seo";
 import { contactSalesHref } from "@/lib/platform";
-import { ArrowRight, Check } from "lucide-react";
+import { whatsappLink } from "@/lib/format";
+import { ArrowRight, Check, MessageCircle } from "lucide-react";
 import { env, subdomainUrl } from "@/lib/env";
 import { TemplateCarousel } from "@/components/marketing/template-carousel";
 import { TEMPLATES } from "@/lib/templates";
@@ -52,6 +53,7 @@ const FAQ: [string, string][] = [
 // Pricing is hidden until the plans and prices are final. Flip to true to show the plans above the FAQ again.
 const SHOW_PRICING = false;
 
+const CONTACT_WHATSAPP = whatsappLink("+971507288122", "Hi OnRoad, I'd like to know more about a website for my real-estate business.");
 const TEAM_ASK = contactSalesHref("Hi OnRoad, I'd like to talk about the Team plan for my brokerage.", "Team plan");
 const perDay = (n: number) => `${n.toLocaleString("en")} concierge messages a day`;
 const PLANS = [
@@ -124,6 +126,7 @@ export default async function Landing() {
               <p className="max-w-[46ch] text-[1.15rem] text-ink-2">Show your portfolio clearly, answer buyers instantly, and turn every conversation into a lead. No web team needed.</p>
               <div className="flex flex-wrap gap-2.5">
                 <Link href={demo} className="a-btn a-btn-primary !min-h-[52px] !rounded-full !px-7 !text-[1.05rem]">See a live demo<ArrowRight size={18} aria-hidden /></Link>
+                <a href={CONTACT_WHATSAPP} target="_blank" rel="noreferrer" className="a-btn a-btn-ghost !min-h-[52px] !rounded-full !px-7 !text-[1.05rem]">Contact us<MessageCircle size={18} aria-hidden /></a>
               </div>
               <p className="text-[0.95rem] text-ink-3">Set up in three steps. Your own subdomain or custom domain.</p>
             </div>
