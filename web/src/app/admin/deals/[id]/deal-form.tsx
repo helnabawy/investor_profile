@@ -25,24 +25,31 @@ function Card({ title, hint, children }: { title: string; hint?: string; childre
 
 const MAX_PHOTOS = 20;
 
-export function DealForm({ tenantId, deal, projects, lead, today }: {
-  tenantId: string; deal?: Deal; projects: ProjectOption[]; lead?: Pick<Lead, "id" | "name" | "phone" | "interest"> | null; today: string;
+export function DealForm({ tenantId, deal, draft, incoming, projects, lead, today, notice }: {
+  tenantId: string; deal?: Deal; draft?: Partial<Deal>; incoming?: string[];
+  projects: ProjectOption[]; lead?: Pick<Lead, "id" | "name" | "phone" | "interest"> | null; today: string; notice?: React.ReactNode;
 }) {
   const [state, action] = useActionState(saveDeal, null);
   const { t, locale, arabicOn } = useAdminT();
   const td = t.deals;
   const d = deal;
-  const [projectId, setProjectId] = useState(d?.project_id ?? "");
+  const p: Partial<Deal> | undefined = deal ?? draft;
+  const [projectId, setProjectId] = useState(p?.project_id ?? "");
   // Project name and area are the deal's own copy; picking a project fills them in.
   const [place, setPlace] = useState({
-    project_name: d?.project_name ?? "", project_name_ar: d?.project_name_ar ?? "", area: d?.area ?? "", area_ar: d?.area_ar ?? "",
+    project_name: p?.project_name ?? "", project_name_ar: p?.project_name_ar ?? "", area: p?.area ?? "", area_ar: p?.area_ar ?? "",
   });
-  const [showOnSite, setShowOnSite] = useState(d?.show_on_site ?? false);
-  const [images, setImages] = useState<string[]>(d?.images ?? []);
+  const [showOnSite, setShowOnSite] = useState(p?.show_on_site ?? false);
+  const [images, setImages] = useState<string[]>(p?.images ?? []);
+  const [seenIncoming, setSeenIncoming] = useState(incoming);
+  if (incoming !== seenIncoming) {
+    setSeenIncoming(incoming);
+    if (incoming?.length) setImages((cur) => [...cur, ...incoming.filter((u) => !cur.includes(u))]);
+  }
   // Mirrors the fields the heading and the gain preview read, so both update as the agent types.
   const [v, setV] = useState({
-    unit: d?.unit ?? "", currency: d?.currency ?? "AED", bought_price: d?.bought_price ? String(d.bought_price) : "",
-    current_value: d?.current_value ? String(d.current_value) : "", paid: d?.paid ? String(d.paid) : "",
+    unit: p?.unit ?? "", currency: p?.currency ?? "AED", bought_price: p?.bought_price ? String(p.bought_price) : "",
+    current_value: p?.current_value ? String(p.current_value) : "", paid: p?.paid ? String(p.paid) : "",
   });
   const track = (e: React.FormEvent<HTMLFormElement>) => {
     const el = e.target as HTMLInputElement;
@@ -81,6 +88,7 @@ export function DealForm({ tenantId, deal, projects, lead, today }: {
           </div>
           <div className="flex flex-wrap items-center gap-3"><FormMessage state={state} /><TranslateButton /><SubmitButton>{d ? td.save : td.create}</SubmitButton></div>
         </div>
+        {notice}
         {d && <input type="hidden" name="id" value={d.id} />}
         <input type="hidden" name="lead_id" value={leadId} />
         <input type="hidden" name="images" value={images.join("\n")} />
@@ -90,7 +98,7 @@ export function DealForm({ tenantId, deal, projects, lead, today }: {
             <Card title={td.theUnit}>
               <div className="flex flex-wrap gap-4">
                 <BiInput className="basis-full" name="unit" label={td.unit} required maxLength={120} placeholder={td.unitPh} hint={td.unitHint}
-                  defaultValue={d?.unit} defaultValueAr={d?.unit_ar} />
+                  defaultValue={p?.unit} defaultValueAr={p?.unit_ar} />
                 <label className="field basis-full"><span>{td.project}</span>
                   <select name="project_id" value={projectId} onChange={(e) => pickProject(e.target.value)}>
                     <option value="">{td.projectNone}</option>
@@ -106,21 +114,21 @@ export function DealForm({ tenantId, deal, projects, lead, today }: {
             <Card title={td.details} hint={td.detailsHint}>
               <div className="flex flex-wrap gap-4">
                 <BiInput className="basis-full" name="property_type" label={td.propertyType} maxLength={60} placeholder={td.propertyTypePh}
-                  defaultValue={d?.property_type} defaultValueAr={d?.property_type_ar} />
+                  defaultValue={p?.property_type} defaultValueAr={p?.property_type_ar} />
                 <label className="field min-w-0 flex-[1_1_150px]"><span>{td.bedrooms}</span>
-                  <input name="bedrooms" dir="auto" maxLength={20} defaultValue={d?.bedrooms ?? ""} placeholder={td.bedroomsPh} />
+                  <input name="bedrooms" dir="auto" maxLength={20} defaultValue={p?.bedrooms ?? ""} placeholder={td.bedroomsPh} />
                 </label>
                 <label className="field min-w-0 flex-[1_1_150px]"><span>{td.bathrooms}</span>
-                  <input name="bathrooms" dir="auto" maxLength={20} defaultValue={d?.bathrooms ?? ""} placeholder="2" />
+                  <input name="bathrooms" dir="auto" maxLength={20} defaultValue={p?.bathrooms ?? ""} placeholder="2" />
                 </label>
                 <label className="field min-w-0 flex-[1_1_180px]"><span>{td.size}</span>
-                  <input name="size" dir="auto" maxLength={40} defaultValue={d?.size ?? ""} placeholder={td.sizePh} />
+                  <input name="size" dir="auto" maxLength={40} defaultValue={p?.size ?? ""} placeholder={td.sizePh} />
                 </label>
               </div>
               <BiInput name="description" label={td.description} multiline rows={5} maxLength={4000} placeholder={td.descriptionPh}
-                defaultValue={d?.description} defaultValueAr={d?.description_ar} />
+                defaultValue={p?.description} defaultValueAr={p?.description_ar} />
               <BiInput name="amenities" label={td.amenities} multiline rows={4} hint={t.project.onePerLine}
-                defaultValue={d?.amenities?.join("\n")} defaultValueAr={d?.amenities_ar?.join("\n")} />
+                defaultValue={p?.amenities?.join("\n")} defaultValueAr={p?.amenities_ar?.join("\n")} />
             </Card>
 
             <Card title={td.photos} hint={td.photosHint}>
@@ -157,22 +165,22 @@ export function DealForm({ tenantId, deal, projects, lead, today }: {
               <div className="flex flex-wrap gap-4">
                 <div className="field min-w-0 flex-[1_1_240px]"><span>{td.boughtPrice}</span>
                   <div className="flex gap-2" dir="ltr">
-                    <input name="currency" aria-label={td.currency} defaultValue={d?.currency ?? "AED"} maxLength={8} className="!w-20 shrink-0" />
-                    <input name="bought_price" aria-label={td.boughtPrice} inputMode="decimal" required defaultValue={d?.bought_price ?? ""} placeholder="1,450,000" className="tabular-nums" />
+                    <input name="currency" aria-label={td.currency} defaultValue={p?.currency ?? "AED"} maxLength={8} className="!w-20 shrink-0" />
+                    <input name="bought_price" aria-label={td.boughtPrice} inputMode="decimal" required defaultValue={p?.bought_price ?? ""} placeholder="1,450,000" className="tabular-nums" />
                   </div>
                 </div>
                 <label className="field min-w-0 flex-[1_1_200px]"><span>{td.closedOn}</span>
-                  <input name="closed_on" type="date" required max={today} defaultValue={d?.closed_on ?? today} dir="ltr" />
+                  <input name="closed_on" type="date" required max={today} defaultValue={p?.closed_on ?? today} dir="ltr" />
                 </label>
                 <label className="field min-w-0 flex-[1_1_240px]"><span>{td.currentValue}</span>
-                  <input name="current_value" inputMode="decimal" defaultValue={d?.current_value ?? ""} placeholder="1,720,000" dir="ltr" className="tabular-nums" />
+                  <input name="current_value" inputMode="decimal" defaultValue={p?.current_value ?? ""} placeholder="1,720,000" dir="ltr" className="tabular-nums" />
                   <small>{td.currentValueHint}</small>
                 </label>
                 <label className="field min-w-0 flex-[1_1_200px]"><span>{td.valuedOn}</span>
-                  <input name="valued_on" type="date" max={today} defaultValue={d?.valued_on ?? today} dir="ltr" />
+                  <input name="valued_on" type="date" max={today} defaultValue={p?.valued_on ?? today} dir="ltr" />
                 </label>
                 <label className="field min-w-0 flex-[1_1_240px]"><span>{td.paid}</span>
-                  <input name="paid" inputMode="decimal" defaultValue={d?.paid ?? ""} dir="ltr" className="tabular-nums" />
+                  <input name="paid" inputMode="decimal" defaultValue={p?.paid ?? ""} dir="ltr" className="tabular-nums" />
                   <small>{td.paidHint}</small>
                 </label>
               </div>
@@ -182,13 +190,13 @@ export function DealForm({ tenantId, deal, projects, lead, today }: {
               {lead && !d && <p className="a-pill a-pill-blue self-start">{td.fromLead(lead.name ?? t.leads.anonymous)}</p>}
               <div className="flex flex-wrap gap-4">
                 <label className="field min-w-0 flex-[1_1_240px]"><span>{td.clientName}</span>
-                  <input name="client_name" dir="auto" maxLength={160} defaultValue={d?.client_name ?? lead?.name ?? ""} />
+                  <input name="client_name" dir="auto" maxLength={160} defaultValue={p?.client_name ?? lead?.name ?? ""} />
                 </label>
                 <label className="field min-w-0 flex-[1_1_200px]"><span>{td.clientPhone}</span>
-                  <input name="client_phone" type="tel" dir="ltr" maxLength={40} defaultValue={d?.client_phone ?? lead?.phone ?? ""} />
+                  <input name="client_phone" type="tel" dir="ltr" maxLength={40} defaultValue={p?.client_phone ?? lead?.phone ?? ""} />
                 </label>
                 <label className="field basis-full"><span>{td.notes}</span>
-                  <textarea name="notes" dir="auto" rows={3} maxLength={4000} placeholder={td.notesPh} defaultValue={d?.notes ?? (lead?.interest && !d ? lead.interest : "")} />
+                  <textarea name="notes" dir="auto" rows={3} maxLength={4000} placeholder={td.notesPh} defaultValue={p?.notes ?? (lead?.interest && !d ? lead.interest : "")} />
                 </label>
               </div>
             </Card>
@@ -213,7 +221,7 @@ export function DealForm({ tenantId, deal, projects, lead, today }: {
                 <span><span className="font-medium">{td.showOnSite}</span><span className="a-muted block text-sm">{td.showOnSiteHint}</span></span>
               </label>
               <label className={`flex items-start gap-3 ${showOnSite ? "cursor-pointer" : "opacity-60"}`}>
-                <input type="checkbox" name="show_price" defaultChecked={d?.show_price ?? false} disabled={!showOnSite} className="mt-0.5 h-5 w-5" />
+                <input type="checkbox" name="show_price" defaultChecked={p?.show_price ?? false} disabled={!showOnSite} className="mt-0.5 h-5 w-5" />
                 <span><span className="font-medium">{td.showPrice}</span><span className="a-muted block text-sm">{td.showPriceHint}</span></span>
               </label>
               {/* Required: a new deal starts with neither picked, so the agent chooses. */}
@@ -221,7 +229,7 @@ export function DealForm({ tenantId, deal, projects, lead, today }: {
                 <legend className="contents"><span className="font-medium">{td.tag}</span><span className="a-muted block text-sm">{td.tagHint}</span></legend>
                 {([["sale", td.forSale, td.forSaleHint], ["rent", td.forRent, td.forRentHint]] as const).map(([value, label, hint]) => (
                   <label key={value} className="flex cursor-pointer items-start gap-3">
-                    <input type="radio" name="availability" value={value} required defaultChecked={d?.availability === value} className="mt-0.5 h-5 w-5" />
+                    <input type="radio" name="availability" value={value} required defaultChecked={p?.availability === value} className="mt-0.5 h-5 w-5" />
                     <span><span className="font-medium">{label}</span><span className="a-muted block text-sm">{hint}</span></span>
                   </label>
                 ))}
