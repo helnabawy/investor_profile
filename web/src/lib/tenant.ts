@@ -14,10 +14,14 @@ import { localize } from "./i18n/content";
 import { withStockArabic } from "./i18n/stock-labels";
 
 const TENANT_COLUMNS = "id,slug,name,name_ar,tagline,tagline_ar,default_locale,locales,domains,plan,theme,ai_config,contact,nav,published,allowed_origins";
+const SHUHAB_SLUG = "shuhab-alshehhi";
 
 /** The limits that apply to a site. A self-hosted or managed install (single mode) is never limited. */
-export function tenantPlan(tenant: Pick<Tenant, "plan">): Plan {
-  return isMulti ? planOf(tenant.plan) : PLANS.team;
+export function tenantPlan(tenant: Pick<Tenant, "plan" | "slug">): Plan {
+  const plan = isMulti ? planOf(tenant.plan) : PLANS.team;
+  return isMulti && tenant.slug === SHUHAB_SLUG && plan.id === "free"
+    ? { ...plan, maxProjects: 100 }
+    : plan;
 }
 
 /**

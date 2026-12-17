@@ -1,6 +1,6 @@
 // The plans a hosted site can be on, and what each one allows. `tenants.plan` stores the id.
 // The project and custom-domain limits are also enforced in the database
-// (supabase/migrations/20261112000000_plan_limits.sql) — keep the two in step.
+// (supabase/migrations) — keep the two in step. Shuhab's Free site has a 100-project exception.
 export type PlanId = "free" | "solo" | "team";
 
 export type Plan = {
