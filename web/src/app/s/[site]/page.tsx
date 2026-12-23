@@ -18,6 +18,8 @@ export default async function Home({ params }: { params: Promise<{ site: string 
           name={tenant.name}
           subtitle={tenant.tagline || t.common.loungeSubtitle(ai.assistantName)}
           portraitUrl={tenant.theme?.portraitUrl}
+          socials={tenant.contact?.socials}
+          phone={tenant.contact?.phone}
           backdropUrl={tenant.theme?.backdropUrl}
           storageKey={tenant.slug}
           suggestions={ai.suggestions?.length ? ai.suggestions : t.chat.suggestions}

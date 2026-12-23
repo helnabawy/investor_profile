@@ -224,6 +224,8 @@ const en = {
     whatsappHint: "International format, digits only.",
     whatsappButton: "Show a WhatsApp button on every page",
     whatsappButtonHint: "A round button in the corner, so buyers can message you from anywhere on your site.",
+    socials: "Social links",
+    socialsHint: "Shown as icons under your name on the Lounge home page, next to a call icon for the phone number above. Leave a field empty to hide its icon.",
     hours: "Office hours",
     address: "Address",
     nav: "Navigation menu",
@@ -807,6 +809,7 @@ const en = {
   errors: {
     nav: "Navigation links need a label and a link.",
     badDomain: (d: string) => `"${d}" is not a valid domain (use e.g. www.example.com).`,
+    badLink: (d: string) => `The ${d} link is not a valid web address. Copy the full link from your browser.`,
     domainTaken: "One of these domains is already used by another site.",
     titleRequired: "Title is required.",
     badSlug: "Use lowercase letters, numbers and dashes; some words are reserved.",
@@ -1048,6 +1051,8 @@ const ar: AdminDict = {
     whatsappHint: "بالصيغة الدولية، أرقام فقط.",
     whatsappButton: "إظهار زر واتساب في كل الصفحات",
     whatsappButtonHint: "زر دائري في زاوية الصفحة، ليراسلك المشترون من أي مكان في موقعك.",
+    socials: "روابط التواصل الاجتماعي",
+    socialsHint: "تظهر كأيقونات تحت اسمك في الصفحة الرئيسية لقالب Lounge، بجانب أيقونة اتصال لرقم الهاتف أعلاه. اترك الحقل فارغاً لإخفاء الأيقونة.",
     hours: "ساعات العمل",
     address: "العنوان",
     nav: "قائمة التنقّل",
@@ -1631,6 +1636,7 @@ const ar: AdminDict = {
   errors: {
     nav: "تحتاج روابط القائمة إلى نص ورابط.",
     badDomain: (d) => `"${d}" ليس نطاقاً صالحاً (مثال: www.example.com).`,
+    badLink: (d) => `رابط ${d} ليس عنواناً صالحاً. انسخه كاملاً من المتصفح.`,
     domainTaken: "أحد هذه النطاقات مستخدم في موقع آخر.",
     titleRequired: "العنوان مطلوب.",
     badSlug: "استخدم أحرفاً إنجليزية صغيرة وأرقاماً وشرطات؛ وبعض الكلمات محجوزة.",

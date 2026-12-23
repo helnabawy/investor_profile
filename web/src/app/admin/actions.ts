@@ -19,6 +19,7 @@ import type { Deal, Project } from "@/lib/types";
 import { checkWebhookUrl, sendWebhook } from "@/lib/webhooks";
 import { checkRow, MAX_IMPORT_ROWS } from "@/lib/project-import";
 import { cleanDeal, TRACK_RECORD_PATH } from "@/lib/deals";
+import { SOCIALS, socialUrl } from "@/lib/socials";
 
 export type ActionResult = { ok: boolean; error?: string; id?: string };
 
@@ -136,6 +137,14 @@ export async function saveSite(_: ActionResult | null, f: FormData): Promise<Act
     if (taken?.length) return { ok: false, error: t.errors.domainTaken };
   }
 
+  const socials = { ...tenant.contact?.socials }; // keeps networks this form does not list
+  for (const [key, label] of SOCIALS) {
+    const url = socialUrl(fd(f, `social_${key}`));
+    if (url === null) return { ok: false, error: t.errors.badLink(label) };
+    if (url) socials[key] = url;
+    else delete socials[key];
+  }
+
   // Languages: the main one, plus the other when both are on.
   const defaultLocale: Locale = isLocale(fd(f, "default_locale")) ? (fd(f, "default_locale") as Locale) : "en";
   const locales: Locale[] = f.get("both_locales") === "on" ? ["en", "ar"] : [defaultLocale];
@@ -148,7 +157,8 @@ export async function saveSite(_: ActionResult | null, f: FormData): Promise<Act
     default_locale: defaultLocale,
     locales,
     contact: {
-      ...tenant.contact, // keeps anything this form does not edit (socials)
+      ...tenant.contact, // keeps anything this form does not edit
+      socials,
       email: fd(f, "email"), phone: fd(f, "phone"), whatsapp: fd(f, "whatsapp").replace(/\D/g, ""),
       address: fd(f, "address"), address_ar: fd(f, "address_ar"), hours: fd(f, "hours"), hours_ar: fd(f, "hours_ar"),
       whatsappButton: f.get("whatsapp_button") === "on",

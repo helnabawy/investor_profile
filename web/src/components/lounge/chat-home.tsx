@@ -6,6 +6,7 @@ import { ChatError, MessageView, Typing, awaitingReply, useConciergeChat } from 
 import { useSiteT } from "@/components/site/link";
 import { cn, initials as initialsOf } from "@/lib/format";
 import { Backdrop } from "./backdrop";
+import { SocialLinks } from "./social-links";
 import { resized } from "@/lib/image";
 
 type Props = {
@@ -15,6 +16,8 @@ type Props = {
   backdropUrl?: string;
   storageKey: string;
   suggestions: string[];
+  socials?: Record<string, string>;
+  phone?: string;
 };
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -49,7 +52,7 @@ function Avatar({ src, name, size }: { src?: string; name: string; size: "lg" | 
   );
 }
 
-export function LoungeChatHome({ name, subtitle, portraitUrl, backdropUrl, storageKey, suggestions }: Props) {
+export function LoungeChatHome({ name, subtitle, portraitUrl, backdropUrl, storageKey, suggestions, socials, phone }: Props) {
   const { messages, status, error, busy, send, reset } = useConciergeChat(storageKey);
   const { t } = useSiteT();
   const [input, setInput] = useState("");
@@ -118,6 +121,7 @@ export function LoungeChatHome({ name, subtitle, portraitUrl, backdropUrl, stora
               >
                 {subtitle}
               </motion.p>
+              <SocialLinks links={socials} phone={phone} callLabel={t.common.call} />
             </motion.div>
           )}
         </AnimatePresence>

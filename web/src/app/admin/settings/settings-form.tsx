@@ -7,6 +7,7 @@ import { ArrowDown, ArrowUp, Plus, X } from "lucide-react";
 import { BiInput, TranslateButton } from "@/components/admin/bilingual";
 import { AdminLocaleProvider, useAdminT } from "@/components/admin/i18n";
 import { LOCALE_NAMES } from "@/lib/i18n/locales";
+import { SOCIALS } from "@/lib/socials";
 
 /** A settings group: what it is on the left, its fields on the right; stacks on narrow screens. */
 function Group({ title, hint, children, first }: { title: string; hint: string; children: React.ReactNode; first?: boolean }) {
@@ -33,7 +34,8 @@ export function SettingsForm({ tenant, multi, rootDomain, planName, customDomain
 
   return (
     <AdminLocaleProvider locale={locale} siteLocales={arabicOn ? ["en", "ar"] : ["en"]}>
-    <form action={action} className="max-w-[1000px]">
+    {/* React resets a form after its action runs; cancelling that keeps what was typed when a save is refused. */}
+    <form action={action} onReset={(e) => e.preventDefault()} className="max-w-[1000px]">
       <PageTitle title={st.title} subtitle={st.subtitle}>
         <div className="flex flex-wrap items-center gap-3"><FormMessage state={state} />{arabicOn && <TranslateButton />}<SubmitButton>{t.ui.saveChanges}</SubmitButton></div>
       </PageTitle>
@@ -67,6 +69,15 @@ export function SettingsForm({ tenant, multi, rootDomain, planName, customDomain
           <label className={F}><span>{st.whatsapp}</span><input name="whatsapp" dir="ltr" inputMode="numeric" defaultValue={c.whatsapp} placeholder="9715xxxxxxxx" /><small>{st.whatsappHint}</small></label>
         </div>
         <label className="flex cursor-pointer items-start gap-3"><input type="checkbox" name="whatsapp_button" defaultChecked={c.whatsappButton !== false} className="mt-0.5 h-5 w-5" /><span><span className="font-medium">{st.whatsappButton}</span><span className="a-muted block text-sm">{st.whatsappButtonHint}</span></span></label>
+        <fieldset className="field">
+          <legend className="mb-1.5 font-medium">{st.socials}</legend>
+          <div className="flex flex-wrap gap-4">
+            {SOCIALS.map(([key, label]) => (
+              <label key={key} className={F}><span>{label}</span><input name={`social_${key}`} dir="ltr" inputMode="url" defaultValue={c.socials?.[key]} placeholder={`https://${key}.com/…`} /></label>
+            ))}
+          </div>
+          <small>{st.socialsHint}</small>
+        </fieldset>
         <BiInput name="hours" label={st.hours} defaultValue={c.hours} defaultValueAr={c.hours_ar} />
         <BiInput name="address" label={st.address} defaultValue={c.address} defaultValueAr={c.address_ar} />
       </Group>
