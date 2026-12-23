@@ -553,6 +553,17 @@ body:has(main [data-hero]) .site-header:not(.is-solid) {
 .lounge-drift { animation: lounge-drift 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
 @media (prefers-reduced-motion: reduce) { .lounge-drift { animation: none; } }
 
+/* Phone browsers colour their status bar and toolbar from the body, so every Lounge page has a night one rather
+   than the preset's light background. The chat home is also night behind the toolbar, in the strip that 100dvh
+   leaves uncovered. Photographs rise out of the same colour, so the status bar shows no edge. */
+body:has(.lounge), .lounge:has(.lounge-lobby) { background: var(--lounge-ink); }
+@media (max-width: 1023px) {
+  .lounge-room .lounge-backdrop-tint::before {
+    content: ""; position: absolute; inset: 0 0 auto; height: 9rem;
+    background: linear-gradient(to bottom, var(--lounge-ink), color-mix(in srgb, var(--lounge-ink) 55%, transparent) 45%, transparent);
+  }
+}
+
 /* Rooms: every photographic region (chat home, page header, story chapters, contact) runs edge to edge
    on the night ground, under the floating sidebar, with no theme-coloured gaps between them. A photograph
    never dissolves into the theme ground (on a light preset that reads as grey haze). */

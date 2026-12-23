@@ -206,6 +206,13 @@ export function arabicFont(config: ThemeConfig | null | undefined): ArabicFont {
   return f && Object.hasOwn(ARABIC_FONTS, f) ? f : DEFAULT_ARABIC_FONT;
 }
 
+/** The Lounge's night ground as a hex colour, for the browser bars; same mix as --lounge-ink in globals.css. */
+export function loungeInk(primary: string) {
+  const channels = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(primary)?.slice(1).map((h) => parseInt(h, 16));
+  if (!channels) return "#0b0a08";
+  return `#${[11, 10, 8].map((c, i) => Math.round(c * 0.93 + channels[i] * 0.07).toString(16).padStart(2, "0")).join("")}`;
+}
+
 /**
  * CSS variables for the theme. On the Arabic site the Arabic face follows each Latin one: the Latin
  * fonts are loaded with Latin glyphs only, so English words keep the brand fonts and Arabic falls

@@ -5,7 +5,7 @@ import { getProjects, getTenantBySite, requestedLocale, requireTenant, siteLocal
 import { jsonLd } from "@/lib/seo";
 import { initials } from "@/lib/format";
 import { siteT } from "@/lib/i18n/server";
-import { arabicFont, googleFontsHref, resolveTheme, siteLayout, themeCss } from "@/lib/theme";
+import { arabicFont, googleFontsHref, loungeInk, resolveTheme, siteLayout, themeCss } from "@/lib/theme";
 import { googleFontsCss } from "@/lib/google-fonts";
 import { LoungeSidebar } from "@/components/lounge/sidebar";
 import { LoungeFooter } from "@/components/lounge/footer";
@@ -71,7 +71,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export async function generateViewport({ params }: Props): Promise<Viewport> {
   const t = await getTenantBySite((await params).site);
-  return { themeColor: resolveTheme(t?.theme).background };
+  const theme = resolveTheme(t?.theme);
+  return { themeColor: siteLayout(t?.theme) === "lounge" ? loungeInk(theme.primary) : theme.background };
 }
 
 /** A square SVG favicon: the letters on the brand colour (system fonts render Arabic too). */

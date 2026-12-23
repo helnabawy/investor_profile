@@ -77,7 +77,7 @@ export function LoungeChatHome({ name, subtitle, portraitUrl, backdropUrl, stora
   return (
     <MotionConfig reducedMotion="user">
     <LayoutGroup>
-      <section className="on-photo lounge-room flex h-[100dvh] flex-col px-4 pb-5 pt-20 [--room-pad:2rem] sm:px-8 lg:pt-8">
+      <section className="on-photo lounge-room lounge-lobby flex h-[100dvh] flex-col px-4 pb-5 pt-20 [--room-pad:2rem] sm:px-8 lg:pt-8">
         <Backdrop src={backdropUrl} />
         {/* Header: the lobby title, which condenses into a bar once the conversation starts. */}
         <AnimatePresence mode="popLayout" initial={false}>
